@@ -19,6 +19,8 @@ const GFX = (() => {
       for (let k = 0; k < 3; k++) base[(line * 16 + i) * 3 + k] = +c[k];
     });
   }
+  // the same, with colours already mixed: [[r, g, b], ...]
+  const setLineRGB = (line, cs) => cs.forEach((c, i) => { for (let k = 0; k < 3; k++) base[(line * 16 + i) * 3 + k] = c[k]; });
   const step = v => Math.round(Math.max(0, Math.min(7, v))) * 255 / 7 | 0;
   // fn(i, r, g, b) may return a changed [r, g, b]; the result snaps back to the 512 colours
   function flush(fn) {
@@ -143,5 +145,5 @@ const GFX = (() => {
   }
   const textWidth = (str, k) => str.length * 6 * k - k + 4;
 
-  return { W, H, attach, setLine, flush, surface, screen, pset, rect, dither, ellipse, limb, poly, outline, blit, plane, sky, text, textWidth };
+  return { W, H, attach, setLine, setLineRGB, flush, surface, screen, pset, rect, dither, ellipse, limb, poly, outline, blit, plane, sky, text, textWidth };
 })();

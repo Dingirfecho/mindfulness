@@ -69,7 +69,7 @@ const ART = (() => {
   }));
 
   // Front view on a cushion, eyes closed. b 0..3 is how full the lungs are.
-  function sitter(p, b) {
+  function sitter(p, b, open) {
     const s = surface(72, 72), m = 36, up = b > 1 ? 1 : 0;
     ellipse(s, m, 64, 25, 6, 15); ellipse(s, m, 62, 25, 5, 14); rect(s, m - 20, 61, 40, 1, 12);
     ellipse(s, m, 56, 27, 6.5, p.legs[0]);                       // crossed legs
@@ -84,23 +84,39 @@ const ART = (() => {
     rect(s, m - 3, 25 - up, 6, 6, p.skin[1]);
     ellipse(s, m, 17 - up, 8.5, 9.5, p.skin[0]);
     rect(s, m - 10, 16 - up, 2, 4, p.skin[0]); rect(s, m + 8, 16 - up, 2, 4, p.skin[1]);
+    if (p.style === 'afro') { ellipse(s, m, 10 - up, 14, 10, p.hair); ellipse(s, m, 18 - up, 8, 8, p.skin[0]); }
     ellipse(s, m, 11 - up, 9.4, 6.5, p.hair); rect(s, m - 9, 11 - up, 2, 5, p.hair); rect(s, m + 8, 11 - up, 2, 5, p.hair);
     rect(s, m - 5, 13 - up, 11, 4, p.skin[0]); rect(s, m - 2, 12 - up, 9, 2, p.skin[0]);
-    for (const x of [m - 4, m + 4]) { rect(s, x - 1, 18 - up, 3, 1, C.brown); pset(s, x - 2, 17 - up, C.brown); pset(s, x + 2, 17 - up, C.brown); }   // closed eyes
+    for (const x of [m - 4, m + 4]) if (open) rect(s, x - 1, 16 - up, 2, 3, C.ink); else { rect(s, x - 1, 18 - up, 3, 1, C.brown); }   // closed eyes
     pset(s, m, 20 - up, p.skin[1]); pset(s, m + 1, 20 - up, p.skin[1]);
     rect(s, m - 2, 23 - up, 5, 1, p.skin[1]);
     return outline(s, C.ink);
   }
   const sitters = [0, 1, 2, 3].map(b => sitter(CAST[0], b));
+  const ada = [0, 1, 2, 3].map(b => sitter(CAST[1], b)), adaTalks = sitter(CAST[1], 1, true);
 
   // ---- The room
   // 16-23 dawn sky, 24 far roofs, 25 near roofs, 26 lit window, 27 cloud, 28-29 sun
   // 32-34 wall, 35 skirting, 36-39 floor, 40-42 wood, 43-44 curtain, 45-47 linen
   // 48-51 rug and aura, 52-54 plant, 55-56 pot, 57-60 books, 61-62 lamp, 63 light on floor
-  const ROOM = [PEOPLE,
-    '000 213 313 413 523 633 743 754 212 101 763 765 776 764 000 000'.replace('000 213', '203 213'),
-    '324 435 213 212 412 523 301 634 512 623 301 635 524 777 667 556',
-    '513 624 735 302 142 253 031 641 420 256 742 632 415 773 763 634'];
+  const ROOM = {
+    sky: [                                                       // night, dawn, day
+      '001 001 102 102 103 113 213 314 102 001 763 113 677 566 000 667',
+      '203 213 313 413 523 633 743 754 212 101 763 765 776 764 000 313',
+      '145 146 256 256 367 367 477 577 356 234 356 777 777 775 000 256'],
+    walls: '324 435 213 212 412 523 301 634 512 623 301 635 524 777 667 556',
+    things: '513 624 735 302 142 253 031 641 420 256 742 632 415 773 763 634',
+  };
+  const rgb = str => str.split(' ').map(c => [+c[0], +c[1], +c[2]]);
+  const SKY = ROOM.sky.map(rgb), WALLS = rgb(ROOM.walls), OBJECTS = rgb(ROOM.things), FOLK = rgb(PEOPLE);
+  // p: 0 night, .5 dawn, 1 day
+  function paintRoom(p) {
+    const k = Math.min(1, p * 2) | 0, t = p * 2 - k, a = SKY[k], b = SKY[Math.min(2, k + 1)];
+    G.setLineRGB(1, a.map((c, i) => c.map((v, q) => v + (b[i][q] - v) * t)));
+    const dim = low => (c, i) => { const m = low + (1 - low) * p; return [c[0] * m, c[1] * m, c[2] * (m + .1 * (1 - p))]; };
+    G.setLineRGB(0, FOLK.map(dim(.72))); G.setLineRGB(2, WALLS.map(dim(.5)));
+    G.setLineRGB(3, OBJECTS.map((c, i) => i === 13 || i === 14 ? c : dim(.55)(c, i)));   // the lamp stays lit
+  }
   const room = (() => {
     const s = surface(320, 224);
     rect(s, 0, 0, 320, 150, 32);
@@ -132,8 +148,9 @@ const ART = (() => {
     // table, lamp, plant
     rect(s, 254, 118, 50, 4, 40); rect(s, 254, 121, 50, 2, 42); rect(s, 258, 122, 4, 40, 41); rect(s, 296, 122, 4, 40, 41);
     rect(s, 291, 98, 2, 20, 42); rect(s, 286, 116, 12, 2, 42); poly(s, [[285, 98], [299, 98], [295, 84], [289, 84]], 61); rect(s, 285, 97, 15, 1, 62);
+    // calendar sheet
+    rect(s, 252, 34, 52, 26, 47); rect(s, 251, 33, 52, 26, 45); rect(s, 251, 33, 52, 7, 41); rect(s, 262, 31, 2, 4, 42); rect(s, 290, 31, 2, 4, 42);
     rect(s, 262, 108, 14, 10, 55); rect(s, 262, 108, 14, 2, 62); rect(s, 272, 110, 4, 8, 56);
-    for (const [dx, dy] of [[-10, -14], [-6, -24], [1, -28], [7, -23], [11, -12], [-3, -14], [5, -15]]) { limb(s, 269, 108, 269 + dx, 108 + dy, 1, 54); ellipse(s, 269 + dx, 107 + dy, 3.5, 5, 52); ellipse(s, 268 + dx, 106 + dy, 1.6, 3, 53); }
     // rug
     ellipse(s, 160, 196, 92, 20, 51); ellipse(s, 160, 195, 88, 18, 48); ellipse(s, 160, 195, 78, 15.5, 51); ellipse(s, 160, 195, 75, 14.5, 49);
     return s;
@@ -144,19 +161,46 @@ const ART = (() => {
     for (let x = 0; x < 128;) { const w = 12 + r() * 16 | 0, h = 5 + r() * 14 | 0; rect(s, x, 40 - h, w, h, 25); for (let i = 2; i < w - 2; i += 4) for (let y = 3; y < h - 2; y += 4) if (r() < .35) rect(s, x + i, 40 - h + y, 2, 2, 26); x += w; }
     return s;
   })();
-  // b: breath 0..1, t: seconds
-  function drawRoom(b, t, still) {
+  // parts of the seated body, for the body scan: boxes inside the 72 x 72 figure
+  const PARTS = [[[25, 1, 23, 14]], [[31, 24, 11, 7]], [[22, 28, 29, 8]], [[14, 33, 12, 19], [47, 33, 12, 19]], [[13, 50, 11, 8], [49, 50, 11, 8]],
+    [[26, 31, 21, 12]], [[26, 43, 21, 12]], [[6, 49, 60, 12]], [[21, 57, 30, 8]]];
+  function glow(S, body, x, y, part, t) {
+    const amount = .5 + .5 * Math.sin(t * 1.5);
+    for (const [bx, by, w, h] of PARTS[part]) for (let j = by; j < by + h; j++) for (let i = bx; i < bx + w; i++) {
+      const c = body.d[j * body.w + i];
+      if (c > 1 && ((i + j) % 2 === 0 || amount > .45)) pset(S, x + i, y + j, 12);
+    }
+  }
+  const LEAVES = [[1, -28], [-6, -22], [7, -20], [-10, -13], [11, -11], [-3, -14], [5, -15], [-1, -34]];
+  // b: breath 0..1, t: seconds, p: time of day 0..1, days: practice days done,
+  // ada: 0 no, 1 sitting beside, 2 talking. scan: part of the body, or null
+  function drawRoom({ b, t, still, p, days, ada: guest, scan }) {
     const S = G.screen;
     G.sky(16, 8, 18, 106);
-    ellipse(S, 190, 82, 13, 13, 29); ellipse(S, 189, 81, 11, 11, 28);
+    if (p < .45) for (let i = 0; i < 26; i++) if (i / 26 > p * 1.6) pset(S, 101 + i * i * 31 % 118, 19 + i * i * 17 % 47, 31);
+    const sun = p > .3, sy = sun ? 112 - (p - .3) / .7 * 72 : 34 + p * 200;    // the moon goes down, the sun comes up
+    if (!sun) { ellipse(S, 128, sy, 8, 8, 28); ellipse(S, 131.5, sy - 2, 7, 7, 17); } else { ellipse(S, 133, sy, 13, 13, 29); ellipse(S, 132, sy - 1, 11, 11, 28); }
     const cx = still ? 0 : t * 1.5 % 200;
     for (const [x, y, w] of [[20, 34, 20], [90, 46, 14], [150, 30, 17]]) { const u = 90 + (x + cx) % 200; ellipse(S, u, y, w, 3, 27); ellipse(S, u + 4, y - 3, w * .5, 3, 27); }
     blit(S, roofs, 96, 68);
+    // the building across the street
+    rect(S, 170, 40, 46, 66, 24); rect(S, 168, 38, 50, 4, 25);
+    for (const [x, y, on] of [[176, 48], [198, 48, 1], [176, 88, 1], [198, 88]]) rect(S, x, y, 9, 9, on ? 26 : 25);
+    rect(S, 182, 62, 20, 20, 25); rect(S, 184, 64, 16, 16, days >= 3 ? 26 : 25);
+    if (days >= 3) { rect(S, 191, 64, 1, 16, 25); rect(S, 184, 79, 16, 1, 25); }
+    if (days >= 5 && !guest) { ellipse(S, 192, 69, 3.4, 3.4, 25); rect(S, 188, 73, 9, 7, 25); }
+    if (days === 6) { const w = still ? 0 : Math.sin(t * 5) * 2; limb(S, 197, 75, 198 + w, 67, 1, 25); }
+    if (days < 3) { rect(S, 186, 66, 2, 3, 24); }
     blit(S, room, 0, 0);
-    // light pool on the rug follows the breath
-    const R = 34 + b * 44;
+    for (let i = 0; i < 7; i++) { rect(S, 255 + i * 6.6, 45, 5, 8, 46); if (i < days) { rect(S, 255 + i * 6.6, 45, 5, 8, 53); rect(S, 256 + i * 6.6, 47, 3, 4, 52); } }
+    LEAVES.slice(0, 2 + Math.min(6, days)).forEach(([dx, dy]) => { limb(S, 269, 108, 269 + dx, 108 + dy, 1, 54); ellipse(S, 269 + dx, 107 + dy, 3.5, 5, 52); ellipse(S, 268 + dx, 106 + dy, 1.6, 3, 53); });
+    if (days >= 7) for (const [x, y] of [[-1, -38], [-12, -18], [13, -16]]) { ellipse(S, 269 + x, 107 + y, 3, 3, 57); rect(S, 268 + x, 106 + y, 2, 2, 61); }
+    if (p < .55) { ellipse(S, 292, 92, 22 - p * 14, 18 - p * 12, 62, true); rect(S, 287, 88, 11, 9, 61); }
+    const R = 34 + b * 44, k = Math.round(b * 3), x = guest ? 88 : 124;
     ellipse(S, 160, 195, R + 8, (R + 8) * .19, 50, true); ellipse(S, 160, 195, R, R * .19, 50);
-    blit(S, sitters[Math.round(b * 3)], 124, 126);
+    blit(S, sitters[k], x, 126);
+    if (scan != null) glow(S, sitters[k], x, 126, scan, still ? 1 : t);
+    if (guest) blit(S, guest === 2 ? adaTalks : ada[k], 160, 126);
   }
 
   // ---- The city. One set of colour slots, repainted for each street.
@@ -338,7 +382,7 @@ const ART = (() => {
 
   function paint(kind, dream) {
     G.setLine(0, PEOPLE);
-    const p = kind === 'room' ? ROOM.slice(1) : CITY[kind];
+    const p = CITY[kind];
     [1, 2, 3].forEach((l, i) => G.setLine(l, dream ? DREAM[l] : p[i]));
   }
   // cam: scroll in pixels, things: [{type, x}] in street pixels, people: [{i, x, y, phase, flip}]
@@ -359,5 +403,5 @@ const ART = (() => {
     }
     if (o.mark != null) { const y = 48 + (still ? 0 : Math.sin(t * 4) * 3), x = Math.round(o.mark - cam); poly(S, [[x - 6, y], [x + 6, y], [x, y + 8]], 1); poly(S, [[x - 4, y + 1], [x + 4, y + 1], [x, y + 6]], 12); }
   }
-  return { paint, drawRoom, drawCity, CAST, FOUND_IN, STREETS: Object.keys(CITY), walkers, sitters };
+  return { paint, paintRoom, drawRoom, drawCity, CAST, FOUND_IN, STREETS: Object.keys(CITY), walkers, sitters };
 })();

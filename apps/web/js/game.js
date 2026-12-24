@@ -8,9 +8,10 @@
 
   // ---- saved data, only in this browser
   let canSave = true;
-  let store = { lang: null, sound: true, seen: false, draft: '', journal: [] };
+  let store = { lang: null, sound: true, seen: false, draft: '', journal: [], week: [], today: null };
   try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { canSave = false; }
   if (!Array.isArray(store.journal)) store.journal = [];
+  if (!Array.isArray(store.week)) store.week = [];
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); return canSave = true; } catch { return canSave = false; } };
   const wanted = store.lang || (navigator.languages || []).map(l => l.slice(0, 2)).find(l => LANGS.includes(l)) || 'en';
   let T = I18N[LANGS.includes(wanted) ? wanted : 'en'], lang = LANGS.includes(wanted) ? wanted : 'en';
@@ -65,16 +66,17 @@
   for (const l of LANGS) $('lang').append(new Option(I18N[l].name, l));
   $('lang').value = lang;
   $('lang').onchange = e => { lang = store.lang = e.target.value; T = I18N[lang]; persist(); chrome(); again?.(); };
-  $('sound').onclick = () => { store.sound = !store.sound; AUDIO.wake(); AUDIO.toggle(store.sound); persist(); chrome(); };
+  $('sound').onclick = () => { store.sound = !store.sound; AUDIO.wake(); AUDIO.toggle(store.sound); persist(); chrome(); again?.(); };
   $('leave').onclick = () => start(home);
 
-  let lock;
+  let lock, ring = null;
+  document.addEventListener('visibilitychange', async () => { if (!document.hidden && document.body.classList.contains('quiet')) try { lock = await navigator.wakeLock?.request('screen'); } catch { /* not available */ } });
   async function quiet(on) {                                     // keeps the phone awake during a practice
     document.body.classList.toggle('quiet', on);
     try { if (on) lock = await navigator.wakeLock?.request('screen'); else { await lock?.release(); lock = null; } } catch { /* not available */ }
   }
   function start(flow, ...args) {
-    run++; timers = []; tick = null; keys = null; count = null; tint = null; paused = false; again = null; quiet(false);
+    run++; timers = []; tick = null; keys = null; count = null; tint = null; paused = false; again = null; quiet(false); ring?.stop(); ring = null;
     $('leave').hidden = flow === home || flow === title;
     flow(...args);
   }
@@ -83,9 +85,11 @@
   let breath = 0, count = null;
   const quietTint = low => (i, r, g, b) => { const k = i < 16 ? .72 + .28 * breath : low + (1 - low) * breath; return [r * k, g * k, b * (k + .06)]; };
   function numberOnScreen(x, y) { if (count != null) GFX.text(GFX.screen, String(count), x - GFX.textWidth(String(count), 4) / 2, y, 4, [9, 9, 9, 12, 12], 1); }
+  const room = { p: 0, days: 0, ada: 0, scan: null };
+  const dayLight = done => Math.min(1, done / 6);                 // each day of the week starts a little later in the dawn
   function showRoom() {
-    paint('room');
-    draw = t => { paint('room'); ART.drawRoom(breath, t, still.matches); numberOnScreen(30, 178); };
+    painted = ''; Object.assign(room, { p: dayLight(store.week.length), days: store.week.length, ada: store.week.length >= 7 ? 1 : 0, scan: null });
+    draw = t => { ART.paintRoom(room.p); ART.drawRoom({ ...room, b: breath, t, still: still.matches }); numberOnScreen(30, 178); };
   }
   function showCity(state) {
     draw = t => {
@@ -101,31 +105,58 @@
   const circle = () => [[0, 118, 194], [1, 96, 180], [2, 122, 170], [3, 204, 194], [4, 226, 180], [5, 200, 170]].map(([i, x, y]) => ({ i, x, y, phase: null, flip: x > 160 }));
   const GROUP = [[0, 158, 190], [1, 118, 180], [2, 90, 194], [3, 196, 178], [4, 60, 182], [5, 230, 192]];
 
-  // ---- breathing
-  async function breathe(cycles) {
+  // ---- timed practices. Each has Pause and End here, and resolves when it is over.
+  // body(): keeps the words of the panel up to date
+  function controls(kids, body, onPause) {
+    let end; const over = new Promise(ok => end = ok);
+    const mid = el('div', 'mid'), box = el('div', 'opts two'); mid.append(...kids);
+    const p = button('', () => { paused = !paused; onPause?.(paused); again(); }, 'center'), e = button('', () => { paused = false; end(true); }, 'center');
+    box.append(p, e); clear(mid, box);
+    again = () => { p.textContent = paused ? T.resume : T.pause; e.textContent = T.end_here; body(); };
+    again();
+    return over;
+  }
+  function settle() { tick = null; count = null; breath = 0; again = null; paused = false; }
+
+  async function breathe(cycles) {                               // 4-7-8
     await quiet(true); const id = run;
-    const phase = el('p', 'big'), num = el('p', 'soft'), mid = el('div', 'mid'), box = el('div', 'opts');
-    mid.append(phase, num); phase.setAttribute('aria-hidden', 'true');
-    const p = button(T.pause, b => { paused = !paused; b.textContent = paused ? T.resume : T.pause; }, 'center'); box.append(p);
-    clear(mid, box);
-    let part = 'in', n = 1;
-    again = () => { phase.textContent = T[part]; num.textContent = T.cycle.replace('{n}', n).replace('{m}', cycles); p.textContent = paused ? T.resume : T.pause; };
-    for (n = 1; n <= cycles; n++)
+    const phase = el('p', 'big'), num = el('p', 'soft'); phase.setAttribute('aria-hidden', 'true');
+    let part = 'in', n = 1, ended = false;
+    const over = controls([phase, num], () => { phase.textContent = T[part]; num.textContent = T.cycle.replace('{n}', n).replace('{m}', cycles); }).then(() => ended = true);
+    for (n = 1; n <= cycles && !ended; n++)
       for (const [name, secs] of [['in', 4], ['hold', 7], ['out', 8]]) {
         part = name; again(); AUDIO.cue[name](secs / speed);
         const t0 = clock;
         tick = () => { const u = Math.min(1, (clock - t0) / secs), e = u * u * (3 - 2 * u); breath = name === 'in' ? e : name === 'hold' ? 1 : 1 - e; count = Math.min(secs, Math.floor(clock - t0) + 1); };
-        await wait(secs); if (id !== run) return;
+        await Promise.race([wait(secs), over]); if (id !== run) return;
+        if (ended) break;
       }
-    tick = null; count = null; breath = 0; again = null; AUDIO.bell(392); quiet(false);
+    settle(); AUDIO.bell(392); quiet(false);
+    return ended;
   }
-  async function breatheNaturally(secs) {
-    await quiet(true); AUDIO.bell(523);
-    const mid = el('div', 'mid'), line = el('p', 'lead'), box = el('div', 'opts'); mid.append(line);
-    const p = button(T.pause, b => { paused = !paused; b.textContent = paused ? T.resume : T.pause; }, 'center'); box.append(p);
-    clear(mid, box); again = () => { line.textContent = T.notice; p.textContent = paused ? T.resume : T.pause; }; again();
-    breath = .35;                                                // no pacing: the breath is theirs
-    await wait(secs); again = null; breath = 0; AUDIO.bell(392); quiet(false);
+  // secs of silence. each(u) gets 0..1. real: keep counting by the real clock while the page is hidden
+  async function sit(secs, { kids, body, each, real, onPause }) {
+    await quiet(true);
+    const over = controls(kids, body, onPause);
+    let gone = 0, last = Date.now();
+    const time = new Promise(ok => { tick = dt => {
+      const now = Date.now(); if (!paused) gone += real ? (now - last) / 1000 * speed : dt; last = now;
+      each?.(Math.min(1, gone / secs)); if (gone >= secs) { tick = null; ok(false); }
+    }; });
+    const cut = await Promise.race([time, over]);
+    settle(); quiet(false);
+    return { cut, secs: Math.min(secs, gone) };
+  }
+  async function natural(secs, words) {
+    const line = el('p', 'lead'); AUDIO.bell(523); breath = .35;
+    await sit(secs, { kids: [line], body: () => { line.textContent = T[words]; }, each: () => { breath = .35; } });
+    AUDIO.bell(392);
+  }
+  async function bodyScan(secs) {
+    const name = el('p', 'big'), hint = el('p', 'soft'); let part = 0; room.scan = 0; AUDIO.bell(523, .16);
+    await sit(secs, { kids: [name, hint], body: () => { name.textContent = T.parts[part]; hint.textContent = T.scan_h; },
+      each: u => { breath = .45; const n = Math.min(8, u * 9 | 0); if (n !== part) { part = room.scan = n; AUDIO.bell(523, .16); again?.(); } } });
+    room.scan = null; AUDIO.bell(392);
   }
 
   // ---- The Pic
@@ -141,15 +172,16 @@
     PIC.forEach((q, i) => row([T[q + '_l'], T[q][e.before[i]], T[q][e.after[i]]]));
     return t;
   }
-  function writeNote(entry, title, text, extra) {
+  function writeNote(entry, title, text, extra, skip) {
     return new Promise(ok => {
       const id = run, show = () => {
         const f = el('label', 'field', T.note), a = el('textarea'), box = el('div', 'opts'); a.id = 'note'; a.placeholder = T.note_ph; a.value = store.draft; a.maxLength = 4000;
         a.oninput = () => { store.draft = a.value; persist(); };
         f.append(a); box.append(button(T.save, () => {
           if (id !== run) return;
-          entry.note = a.value.trim(); entry.d = new Date().toISOString(); store.draft = ''; store.journal.unshift(entry); persist(); again = null; ok();
+          entry.note = a.value.trim(); entry.d = new Date().toISOString(); store.draft = ''; store.journal.unshift(entry); persist(); again = null; ok(true);
         }, 'main'));
+        if (skip) box.append(button(T.no_note, () => { if (id === run) { again = null; ok(false); } }, 'center'));
         clear(el('h2', '', title()), el('p', 'lead', text()), extra?.(), f, box);
       };
       again = show; show();
@@ -179,27 +211,106 @@
     }
     start(home);
   }
+  const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+  const daysSince = d => Math.round((Date.parse(today()) - Date.parse(d)) / 864e5);
+  const dayName = n => T.day_n.replace('{n}', n), scanMinutes = n => n > 5 ? 15 : 10;
+
   async function home() {
     AUDIO.play('room'); breath = 0; count = null;
     await scene(() => { breath = .5; showRoom(); });
+    const done = store.week.length, n = done + 1, resumed = store.today?.n === n && store.today.date === today();
     const go = await ask({
-      title: () => T.room_t, text: () => T.room, menu: true, opts: () => [
-        { v: 'b478', label: T.b478, small: T.b478_s }, { v: 'natural', label: T.natural, small: T.natural_s },
+      title: () => T.room_t, text: () => done >= 7 ? T.week : done ? T.week_n.replace('{n}', done) : T.room, menu: true, opts: () => [
+        done >= 7 ? { v: 'redo', label: T.week_redo, small: T.week_redo_s }
+          : { v: 'day', label: dayName(n), small: resumed ? T.day_resume : store.week.at(-1) === today() ? T.day_more : T.day_s.replace('{m}', 5 + scanMinutes(n)), main: true },
+        { v: 'free', label: T.free, small: T.free_s }, { v: 'b478', label: T.b478, small: T.b478_s },
         { v: 'derive', label: T.derive, small: T.derive_s }, { v: 'journal', label: T.journal + (store.journal.length ? ` (${store.journal.length})` : '') }],
     });
-    start({ derive, journal }[go] || practice, go);
+    if (go === 'redo') { store.week = []; store.today = null; persist(); return start(home); }
+    start({ day, free, b478: quick, derive, journal }[go]);
   }
-  async function practice(kind) {
-    const e = { k: kind, before: await pic(false) };
-    await ask({ title: () => T[kind], text: () => T[kind === 'b478' ? 'sit' : 'sit_natural'], extra: () => kind === 'b478' && el('p', 'soft', T.ears), opts: () => [{ v: 1, label: T.begin, main: true }] });
+
+  // One day of week 1, as the book's timetable sets it: 5 minutes of breath, 10 or 15 of body scan, then the journal.
+  async function day() {
+    const last = store.week.at(-1);
+    if (last && daysSince(last) >= 3 && store.today?.date !== today()) {   // more than one day skipped
+      const again1 = await ask({ title: () => T.gap_t, text: () => T.gap, opts: () => [{ v: true, label: T.gap_again }, { v: false, label: T.gap_go.replace('{n}', store.week.length + 1) }] });
+      if (again1) { store.week = []; persist(); await scene(showRoom); breath = .5; }
+    }
+    const n = store.week.length + 1;
+    if (store.today?.n !== n || store.today.date !== today()) {
+      await say(() => dayName(n), () => T.days[n - 1][0]);
+      store.today = { n, date: today(), before: await pic(false) }; persist();
+    }
+    const e = { k: 'day', n, before: store.today.before };
+    if (!store.today.breath) {
+      const holds = n > 2;
+      await ask({ title: () => holds ? T.b478 : T.natural, text: () => holds ? T.sit : T.sit_natural, extra: () => holds && el('p', 'soft', T.ears), opts: () => [{ v: 1, label: T.begin, main: true }] });
+      AUDIO.play(null); breath = 0; tint = quietTint(.55); await wait(1.5 * speed);
+      if (holds) { if (!await breathe(4)) await natural(224, 'own_rhythm'); } else await natural(300, 'notice');
+      tint = null; breath = .5; store.today.breath = true; persist();
+    }
+    await ask({ title: () => T.scan_t, text: () => T.scan_d.replace('{list}', T.parts.join(', ').toLocaleLowerCase(lang)), opts: () => [{ v: 1, label: T.begin, main: true }] });
+    AUDIO.play(null); tint = quietTint(.55); await bodyScan(scanMinutes(n) * 60); tint = null; breath = .5; AUDIO.play('room');
+    e.after = await pic(true);
+    await writeNote(e, () => T.compare_t, () => T.compare, () => comparison(e));
+    store.week.push(today()); store.today = null; persist();
+    await scene(() => { showRoom(); room.ada = 0; });
+    await say(() => dayName(n), () => T.days[n - 1][1]);
+    if (n === 7) {
+      AUDIO.bell(587); await scene(() => { room.ada = 2; });
+      for (let i = 0; i < 3; i++) await say(null, () => T.ada[i], undefined, () => 'Ada');
+      await say(() => T.week_t, () => T.week, () => T.home);
+    }
+    start(home);
+  }
+
+  async function quick() {
+    const e = { k: 'b478', before: await pic(false) };
+    await ask({ title: () => T.b478, text: () => T.sit, extra: () => el('p', 'soft', T.ears), opts: () => [{ v: 1, label: T.begin, main: true }] });
     AUDIO.play(null); breath = 0; tint = quietTint(.38);
-    await wait(1.5 * speed);
-    if (kind === 'b478') await breathe(4); else await breatheNaturally(120);
-    await wait(1);
+    await wait(1.5 * speed); await breathe(4); await wait(1);
     tint = null; breath = .5; AUDIO.play('room');
     e.after = await pic(true);
     await writeNote(e, () => T.compare_t, () => T.compare, () => comparison(e));
     await say(null, savedLine, () => T.home);
+    start(home);
+  }
+
+  // Free meditation: no clock on screen. The sky in the window goes from night to day, then bells.
+  function howLong() {
+    return new Promise(ok => {
+      const id = run, done = v => { if (id === run && v >= 1) { again = null; ok(Math.min(180, v)); } };
+      let typed = '';
+      const show = () => {
+        const box = el('div', 'opts two'), f = el('form', 'row'), i = el('input'), lab = el('label', 'field', T.other);
+        for (const m of [5, 10, 15, 20, 30, 45]) box.append(button(T.mins.replace('{n}', m), () => done(m), 'center'));
+        i.type = 'text'; i.inputMode = 'numeric'; i.id = 'minutes'; i.maxLength = 3; i.value = typed; i.oninput = () => { typed = i.value = i.value.replace(/\D/g, ''); };
+        lab.style.flex = '1 1 160px'; lab.append(i); f.style.alignItems = 'end';
+        f.append(lab, button(T.go, () => done(+typed), 'main')); f.onsubmit = ev => { ev.preventDefault(); AUDIO.wake(); done(+typed); };
+        clear(el('h2', '', T.free_q), el('p', 'lead', T.free_d), store.sound ? null : el('p', 'who', T.muted), box, f);
+      };
+      again = show; show();
+    });
+  }
+  async function free() {
+    const mins = await howLong(), secs = mins * 60, line = el('p', 'lead'), mute = el('p', 'soft');
+    AUDIO.play(null); breath = .35; fadeTo = 1;
+    await scene(() => { room.p = 0; });
+    AUDIO.bell(392);
+    let left = secs; ring = AUDIO.alarm(secs / speed);
+    const s = await sit(secs, { real: true, kids: [line, mute], body: () => { line.textContent = T.free_on; mute.textContent = store.sound ? '' : T.muted; },
+      each: u => { room.p = u; breath = .35; left = secs * (1 - u); },
+      onPause: p => { ring.stop(); if (!p) ring = AUDIO.alarm(left / speed); } });
+    breath = .5;
+    if (s.cut) { ring.stop(); AUDIO.bell(392); }
+    else {
+      ring.now(); navigator.vibrate?.([400, 300, 400, 300, 400]);
+      await say(() => T.rang_t, () => T.rang, () => T.hush);
+    }
+    ring?.stop(); ring = null; AUDIO.play('room');
+    const e = { k: 'free', m: Math.max(1, Math.round(s.secs / 60)) };
+    if (await writeNote(e, () => entryName(e), () => T.empty_free, null, true)) await say(null, savedLine, () => T.home);
     start(home);
   }
 
@@ -289,6 +400,7 @@
   }
 
   // ---- journal
+  function entryName(e) { return e.k === 'day' ? dayName(e.n) : e.k === 'free' ? `${T.free}, ${T.mins.replace('{n}', e.m)}` : T[e.k]; }
   const when = d => new Date(d).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' });
   function lines(e) {
     const out = [];
@@ -297,24 +409,49 @@
     if (e.word) out.push(`${T.word_l}: ${e.word}`);
     return out;
   }
+  // A copy is a small file with the entries and the days done. Reading one back adds what is missing.
+  let downloads = null;
+  self.claude?.use?.('downloads').then(d => { downloads = d; }).catch(() => {});
+  async function backup() {
+    const data = new Blob([JSON.stringify({ app: 'scientific-mindfulness', v: 1, week: store.week, journal: store.journal }, null, 1)], { type: 'application/json' });
+    const filename = `mindfulness-${today()}.json`;
+    if (downloads) return void await downloads.save({ filename, data });
+    if (self.claude) throw 0;
+    const a = el('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  function restore(txt) {
+    const f = JSON.parse(txt); if (f?.app !== 'scientific-mindfulness' || !Array.isArray(f.journal)) throw 0;
+    const idx = a => Array.isArray(a) && a.length === 3 && a.every((v, i) => Number.isInteger(v) && T[PIC[i]][v] != null) ? a : undefined;
+    const have = new Set(store.journal.map(e => e.d)), str = (s, n) => typeof s === 'string' ? s.slice(0, n) : undefined;
+    const add = f.journal.filter(e => e && ['day', 'free', 'b478', 'natural', 'derive'].includes(e.k) && !isNaN(Date.parse(e.d)) && !have.has(e.d)).map(e => ({
+      k: e.k, d: e.d, n: Math.max(1, Math.min(7, e.n | 0)), m: Math.max(1, Math.min(180, e.m | 0)), note: str(e.note, 4000) || '', word: str(e.word, 40), before: idx(e.before), after: idx(e.after),
+      seen: Array.isArray(e.seen) ? e.seen.filter(k => typeof k === 'string' && T.names[k.replace('*', '')]) : undefined }));
+    store.journal = [...store.journal, ...add].sort((a, b) => Date.parse(b.d) - Date.parse(a.d));
+    if (Array.isArray(f.week) && f.week.length > store.week.length && f.week.every(d => /^\d{4}-\d\d-\d\d$/.test(d))) store.week = f.week.slice(0, 7);
+    persist(); return add.length;
+  }
   function journal() {
-    showRoom(); breath = .5;
+    showRoom(); breath = .5; let news = '';
     const show = () => {
       const list = el('div', 'entries'), box = el('div', 'opts');
       for (const e of store.journal) {
         const a = el('article', 'entry'), del = el('button', '', T.del); del.type = 'button';
-        a.append(el('strong', '', T[e.k]), el('span', 'soft', when(e.d)));
+        a.append(el('strong', '', entryName(e)), el('span', 'soft', when(e.d)));
         if (e.note) a.append(el('p', 'note', e.note));
         for (const l of lines(e)) a.append(el('span', 'soft', l));
         del.onclick = () => { if (del.dataset.sure) { store.journal = store.journal.filter(x => x !== e); persist(); show(); } else { del.dataset.sure = 1; del.textContent = T.sure; } };
         a.append(del); list.append(a);
       }
       if (store.journal.length) box.append(button(T.copy, async b => {
-        const txt = store.journal.map(e => [T[e.k] + ', ' + when(e.d), e.note, ...lines(e)].filter(Boolean).join('\n')).join('\n\n');
+        const txt = store.journal.map(e => [entryName(e) + ', ' + when(e.d), e.note, ...lines(e)].filter(Boolean).join('\n')).join('\n\n');
         try { await navigator.clipboard.writeText(txt); b.textContent = T.copied; } catch { b.textContent = T.copy_fail; }
       }, 'center'));
-      box.append(button(T.back, () => start(home), 'main'));
-      clear(el('h2', '', T.journal), store.journal.length ? list : el('p', 'lead', T.empty), box);
+      if (store.journal.length) box.append(button(T.backup, async b => { try { await backup(); b.textContent = T.backed; } catch { b.textContent = T.back_fail; } }, 'center'));
+      const pick = el('input'); pick.type = 'file'; pick.accept = '.json,application/json'; pick.hidden = true;
+      pick.onchange = async () => { try { news = T.restored.replace('{n}', restore(await pick.files[0].text())); } catch { news = T.restore_bad; } show(); };
+      box.append(pick, button(T.restore, () => pick.click(), 'center'), button(T.back, () => start(home), 'main'));
+      const status = news && el('p', 'who', news); if (status) status.setAttribute('role', 'status');
+      clear(el('h2', '', T.journal), el('p', 'soft', canSave ? T.where : T.nosave), status, store.journal.length ? list : el('p', 'lead', T.empty), box);
     };
     again = show; show();
   }
