@@ -68,32 +68,61 @@ const ART = (() => {
     walk: Array.from({ length: FRAMES }, (_, i) => walker(p, i / FRAMES)),
   }));
 
-  // Front view on a cushion, eyes closed. b 0..3 is how full the lungs are.
-  function sitter(p, b, open) {
-    const s = surface(72, 72), m = 36, up = b > 1 ? 1 : 0;
-    ellipse(s, m, 64, 25, 6, 15); ellipse(s, m, 62, 25, 5, 14); rect(s, m - 20, 61, 40, 1, 12);
-    ellipse(s, m, 56, 27, 6.5, p.legs[0]);                       // crossed legs
-    limb(s, m - 22, 56, m + 6, 60, 3, p.legs[0]); limb(s, m + 22, 56, m - 6, 60, 3, 11);
-    rect(s, m + 5, 59, 8, 4, p.skin[1]); rect(s, m - 13, 59, 8, 4, p.skin[0]);
+  // Front view, eyes closed. b 0..3 is how full the lungs are.
+  // pose: cushion, pigeon (on a chair, one shin across), squat (hips on a rolled mat), seiza, table (hidden from the waist down)
+  function sitter(p, b, open, pose = 'cushion') {
+    const s = surface(72, 88), m = 36, up = b > 1 ? 1 : 0, [l0, l1] = p.legs, [c0, c1] = p.top, [k0, k1] = p.skin;
+    if (pose === 'cushion') {
+      ellipse(s, m, 64, 25, 6, 15); ellipse(s, m, 62, 25, 5, 14); rect(s, m - 20, 61, 40, 1, 12);
+      ellipse(s, m, 56, 27, 6.5, l0);                              // crossed legs
+      limb(s, m - 22, 56, m + 6, 60, 3, l0); limb(s, m + 22, 56, m - 6, 60, 3, 11);
+      rect(s, m + 5, 59, 8, 4, k1); rect(s, m - 13, 59, 8, 4, k0);
+    } else if (pose === 'pigeon') {
+      rect(s, m - 16, 24, 3, 60, 42); rect(s, m + 14, 24, 3, 60, 42); rect(s, m - 16, 26, 32, 4, 41); rect(s, m - 16, 38, 32, 3, 41);
+      rect(s, m - 18, 58, 37, 5, 41); rect(s, m - 18, 62, 37, 2, 42);
+    } else if (pose === 'squat') {
+      ellipse(s, m, 63, 17, 5, 15); ellipse(s, m - 1, 62, 16, 4, 14); rect(s, m + 13, 60, 1, 5, 12);
+    } else if (pose === 'seiza') { ellipse(s, m, 65, 27, 5, 15); ellipse(s, m, 64, 27, 4.4, 14); }
     const w = 11 + b * .7, y0 = 29 - up;
-    poly(s, [[m - w, y0 + 2], [m - w + 4, y0], [m + w - 4, y0], [m + w, y0 + 2], [m + 9 + b * .4, 55], [m - 9 - b * .4, 55]], p.top[0]);
-    for (let y = y0 + 4; y < 55; y++) dither(s, m + 5, y, 5, 1, p.top[1]);
-    limb(s, m - w + 1, y0 + 4, m - 18, 45, 2.5, p.top[0]); limb(s, m - 18, 45, m - 18, 52, 2, p.top[0]);
-    limb(s, m + w - 1, y0 + 4, m + 18, 45, 2.5, p.top[1]); limb(s, m + 18, 45, m + 18, 52, 2, p.top[1]);
-    rect(s, m - 21, 52, 6, 4, p.skin[0]); rect(s, m + 15, 52, 6, 4, p.skin[1]);
-    rect(s, m - 3, 25 - up, 6, 6, p.skin[1]);
-    ellipse(s, m, 17 - up, 8.5, 9.5, p.skin[0]);
-    rect(s, m - 10, 16 - up, 2, 4, p.skin[0]); rect(s, m + 8, 16 - up, 2, 4, p.skin[1]);
-    if (p.style === 'afro') { ellipse(s, m, 10 - up, 14, 10, p.hair); ellipse(s, m, 18 - up, 8, 8, p.skin[0]); }
-    ellipse(s, m, 11 - up, 9.4, 6.5, p.hair); rect(s, m - 9, 11 - up, 2, 5, p.hair); rect(s, m + 8, 11 - up, 2, 5, p.hair);
-    rect(s, m - 5, 13 - up, 11, 4, p.skin[0]); rect(s, m - 2, 12 - up, 9, 2, p.skin[0]);
+    poly(s, [[m - w, y0 + 2], [m - w + 4, y0], [m + w - 4, y0], [m + w, y0 + 2], [m + 9 + b * .4, 55], [m - 9 - b * .4, 55]], c0);
+    for (let y = y0 + 4; y < 55; y++) dither(s, m + 5, y, 5, 1, c1);
+    // arm from the shoulder through the elbow to the hand; k is -1 on the left of the screen
+    const arm = (k, ex, ey, hx, hy) => { const c = k < 0 ? c0 : c1; limb(s, m + k * (w - 1), y0 + 4, m + ex, ey, 2.5, c); limb(s, m + ex, ey, m + hx, hy, 2, c); rect(s, m + hx - 3, hy, 6, 4, k < 0 ? k0 : k1); };
+    if (pose === 'pigeon') {
+      limb(s, m + 7, 58, m + 9, 63, 4, l1); limb(s, m + 9, 63, m + 9, 79, 3, l1); rect(s, m + 5, 80, 9, 4, p.shoe);
+      limb(s, m - 5, 57, m - 21, 61, 4, l0); limb(s, m - 21, 63, m + 1, 62, 3, l0); rect(s, m + 2, 59, 8, 5, k0);
+      arm(-1, -19, 45, -18, 55); arm(1, 16, 46, 5, 55);
+    } else if (pose === 'squat') {
+      for (const k of [-1, 1]) { const c = k < 0 ? l0 : l1; limb(s, m + k * 6, 56, m + k * 20, 44, 3.5, c); limb(s, m + k * 20, 44, m + k * 17, 64, 3, c); rect(s, m + k * 17 - 5, 65, 10, 4, p.shoe); }
+      arm(-1, -11, 46, -6, 61); arm(1, 11, 46, 6, 61);
+    } else if (pose === 'seiza') {
+      for (const k of [-1, 1]) { const c = k < 0 ? l0 : l1; limb(s, m + k * 7, 54, m + k * 8, 60, 6, c); ellipse(s, m + k * 8, 61, 7, 5, c); }
+      rect(s, m, 54, 1, 11, l1); arm(-1, -16, 44, -8, 52); arm(1, 16, 44, 8, 52);
+    } else if (pose === 'table') { arm(-1, -19, 44, -9, 51); arm(1, 19, 44, 9, 51); }
+    else { arm(-1, -18, 45, -18, 52); arm(1, 18, 45, 18, 52); }
+    // head
+    rect(s, m - 3, 25 - up, 6, 6, k1);
+    if (p.style === 'veil') { ellipse(s, m, 17 - up, 12.5, 13, p.hair); poly(s, [[m - 12, 18], [m + 12, 18], [m + 14, 33], [m - 14, 33]], p.hair); rect(s, m - 12, 31, 25, 2, 11); }
+    if (p.style === 'bun') ellipse(s, m, 2 - up, 4.5, 3.6, p.hair);
+    ellipse(s, m, 17 - up, 8.5, 9.5, k0);
+    if (p.style !== 'veil') { rect(s, m - 10, 16 - up, 2, 4, k0); rect(s, m + 8, 16 - up, 2, 4, k1); }
+    if (p.style === 'afro') { ellipse(s, m, 10 - up, 14, 10, p.hair); ellipse(s, m, 18 - up, 8, 8, k0); }
+    if (p.style === 'veil') rect(s, m - 8, 7 - up, 17, 4, p.hair);
+    else {
+      ellipse(s, m, 11 - up, 9.4, 6.5, p.hair); rect(s, m - 9, 11 - up, 2, 5, p.hair); rect(s, m + 8, 11 - up, 2, 5, p.hair);
+      rect(s, m - 5, 13 - up, 11, 4, k0); rect(s, m - 2, 12 - up, 9, 2, k0);
+    }
+    if (p.style === 'beard') { ellipse(s, m, 24 - up, 7, 4.5, p.hair); rect(s, m - 8, 18 - up, 2, 6, p.hair); rect(s, m + 7, 18 - up, 2, 6, p.hair); }
     for (const x of [m - 4, m + 4]) if (open) rect(s, x - 1, 16 - up, 2, 3, C.ink); else { rect(s, x - 1, 18 - up, 3, 1, C.brown); }   // closed eyes
-    pset(s, m, 20 - up, p.skin[1]); pset(s, m + 1, 20 - up, p.skin[1]);
-    rect(s, m - 2, 23 - up, 5, 1, p.skin[1]);
+    pset(s, m, 20 - up, k1); pset(s, m + 1, 20 - up, k1);
+    rect(s, m - 2, 23 - up, 5, 1, k1);
+    if (p.scarf) { rect(s, m - 6, 27, 13, 4, p.scarf); rect(s, m + 3, 30, 4, 11, p.scarf); }
     return outline(s, C.ink);
   }
-  const sitters = [0, 1, 2, 3].map(b => sitter(CAST[0], b));
-  const ada = [0, 1, 2, 3].map(b => sitter(CAST[1], b)), adaTalks = sitter(CAST[1], 1, true);
+  const posed = {};                                               // drawn once, when first needed
+  const figure = (who, pose, b = 0, open = false) => posed[[who, pose, b, open]] ??= sitter(CAST[who], b, open, pose);
+  const sitters = [0, 1, 2, 3].map(b => figure(0, 'cushion', b));
+  const ada = [0, 1, 2, 3].map(b => figure(1, 'cushion', b)), adaTalks = figure(1, 'cushion', 1, true);
 
   // ---- The room
   // 16-23 dawn sky, 24 far roofs, 25 near roofs, 26 lit window, 27 cloud, 28-29 sun
@@ -213,6 +242,7 @@ const ART = (() => {
     alley: ['013 114 124 235 345 456 566 677 234 453 223 442 776 765 677 777', '046 034 157 324 213 435 112 652 773 412 301 713 776 167 376 101', '444 555 333 666 223 334 143 364 032 311 774 763 334 556 156 577'],
     market: ['313 413 423 533 643 753 763 774 423 763 312 752 777 775 775 777', '743 632 754 654 543 765 212 763 775 421 311 612 776 145 367 201', '643 754 532 765 323 434 243 463 132 311 775 764 434 656 256 577'],
     park: ['145 156 256 266 367 477 577 677 354 465 243 354 777 775 777 777', '243 132 354 233 122 344 122 462 674 421 311 623 776 256 477 021', '654 765 543 776 253 264 142 363 031 311 775 774 334 556 156 577'],
+    patio: ['256 266 367 367 477 577 677 777 356 667 245 356 777 775 777 777', '764 653 775 742 631 753 134 763 775 421 311 612 776 256 477 311', '633 744 522 411 422 533 253 364 142 310 775 763 445 667 256 577'],
     plaza: ['224 325 425 535 645 654 764 775 424 664 313 653 777 765 776 777', '753 642 764 652 541 763 213 763 775 421 311 513 776 246 467 201', '654 765 543 776 434 545 142 363 031 311 775 764 434 656 156 577'],
   };
   const DREAM = {
@@ -403,5 +433,89 @@ const ART = (() => {
     }
     if (o.mark != null) { const y = 48 + (still ? 0 : Math.sin(t * 4) * 3), x = Math.round(o.mark - cam); poly(S, [[x - 6, y], [x + 6, y], [x, y + 8]], 1); poly(S, [[x - 4, y + 1], [x + 4, y + 1], [x, y + 6]], 12); }
   }
-  return { paint, paintRoom, drawRoom, drawCity, CAST, FOUND_IN, STREETS: Object.keys(CITY), walkers, sitters };
+  // ---- The courtyard, week 2
+  let yard;
+  function patio() {
+    const s = surface(320, 224), r = rng(17);
+    rect(s, 0, 30, 320, 128, 32); rect(s, 0, 26, 320, 5, 37); rect(s, 0, 31, 320, 2, 33);
+    for (let i = 0; i < 46; i++) { const x = r() * 320, y = 38 + r() * 112, w = 6 + r() * 18; rect(s, x, y, w, 1, r() < .5 ? 33 : 34); }
+    for (let y = 134; y < 158; y += 8) for (let x = (y / 8 % 2) * 9 - 9; x < 320; x += 18) { rect(s, x, y, 17, 7, 35); rect(s, x, y + 6, 17, 1, 36); }
+    rect(s, 0, 132, 320, 2, 37);
+    // door
+    ellipse(s, 48, 92, 21, 20, 36); rect(s, 27, 92, 42, 66, 36); ellipse(s, 48, 93, 17, 17, 41); rect(s, 31, 93, 34, 65, 41); rect(s, 47, 78, 2, 80, 42);
+    for (const x of [35, 52]) { rect(s, x, 98, 9, 22, 42); rect(s, x, 128, 9, 22, 42); }
+    rect(s, 44, 122, 2, 4, 61);
+    // floor tiles, larger towards us
+    for (let j = 0, y = 158; y < 224; j++) { const h = 6 + j * 3, w = 26 + j * 9; for (let i = -9; i < 9; i++) rect(s, 160 + (i - .5) * w, y, w, h, (i + j) % 2 ? 48 : 49); rect(s, 0, y, 320, 1, 50); y += h; }
+    rect(s, 0, 158, 320, 2, 51);
+    // ivy on the right
+    for (let i = 0; i < 260; i++) { const y = 30 + r() * 124, x = 322 - r() * (14 + (154 - y) * .28); ellipse(s, x, y, 3.4, 2.6, [54, 56, 54, 55][r() * 4 | 0]); }
+    // pots
+    for (const [x, y, k] of [[12, 172, 1], [84, 166, .8], [250, 166, .9], [300, 176, 1.2]]) {
+      for (let i = 0; i < 26; i++) ellipse(s, x + (r() - .5) * 26 * k, y - 18 * k - r() * 20 * k, 3.4, 3.8, [54, 56, 55][r() * 3 | 0]);
+      for (let i = 0; i < 4; i++) rect(s, x + (r() - .5) * 22 * k, y - 20 * k - r() * 16 * k, 3, 3, [43, 40, 44][r() * 3 | 0]);
+      poly(s, [[x - 9 * k, y - 16 * k], [x + 9 * k, y - 16 * k], [x + 6 * k, y + 2], [x - 6 * k, y + 2]], 35); rect(s, x - 10 * k, y - 18 * k, 20 * k + 1, 4, 37);
+    }
+    return s;
+  }
+  // days: poems on the line. who: companions standing. pose: null seated on the cushion. flip: the other leg. both: Ada does it too
+  function drawPatio({ b, t, still, days, pose, flip, scan, who = [], talk }) {
+    const S = G.screen, k = Math.round(b * 3); yard ??= patio();
+    G.sky(16, 8, 0, 34); blit(S, yard, 0, 0);
+    for (const x of [100, 156, 212]) {                             // upstairs windows; the middle one opens on day 3
+      const open = x === 156 && days >= 3;
+      rect(S, x - 2, 42, 32, 30, 37); rect(S, x, 44, 28, 26, open ? 39 : 38); rect(S, x + 13, 44, 2, 26, 41); rect(S, x - 4, 71, 36, 3, 34);
+      if (open) { rect(S, x - 12, 44, 9, 26, 43); rect(S, x + 31, 44, 9, 26, 43); if (!who.includes(3)) { ellipse(S, x + 14, 58, 5, 6, 2); ellipse(S, x + 14, 53, 6, 4, 9); ellipse(S, x + 14, 48, 3, 2.4, 9); rect(S, x + 7, 64, 15, 6, 15); } }
+      else for (let y = 46; y < 69; y += 3) { rect(S, x + 1, y, 11, 1, 46); rect(S, x + 16, y, 11, 1, 46); }
+    }
+    const sag = x => 88 + (1 - ((x - 160) / 150) ** 2) * 12;       // the clothesline
+    for (let x = 72; x < 312; x++) pset(S, x, sag(x), 47);
+    for (let i = 0; i < Math.min(14, days * 2 - (days > 0 ? 1 : 0)); i++) {
+      const x = 88 + i * 16, y = sag(x), c = [44, 40, 58, 46][i % 4], sway = j => still ? 0 : Math.sin(t * 1.3 + i * .9) * j * .1;
+      for (let j = 0; j < 14; j++) rect(S, x - 5 + sway(j), y + j, 10, 1, c);
+      for (let j = 4; j < 12; j += 3) rect(S, x - 3 + sway(j), y + j, j === 10 ? 4 : 6, 1, 47);
+      rect(S, x - 1, y - 2, 2, 5, 42);
+    }
+    for (const i of who) { const x = { 1: 258, 2: 286, 3: 34 }[i]; ellipse(S, x, 196, 10, 2.5, 50, true); blit(S, walkers[i].stand, x - 17, 145, x > 160); }
+    const g = who.includes(1), R = 30 + b * 34;
+    ellipse(S, 160, 201, R + 8, (R + 8) * .17, 58, true); ellipse(S, 160, 201, R, R * .17, 58, true);
+    const f = figure(0, pose || 'cushion', k), y = pose === 'pigeon' ? 120 : 138;
+    blit(S, f, 124, y, flip);
+    if (scan != null) glow(S, f, 124, y, scan, still ? 1 : t);
+    return g;
+  }
+
+  // ---- The table at the market, weeks 3 and 4
+  const plates = {};
+  function plate(kind, left) {                                     // left 0..4: how much is still there
+    if (plates[[kind, left]]) return plates[[kind, left]];
+    const s = surface(44, 34), m = 22;
+    if (kind === 0) { rect(s, m - 9, 13, 18, 15, 44); rect(s, m + 9, 16, 5, 2, 44); rect(s, m + 12, 17, 2, 7, 44); rect(s, m + 9, 23, 5, 2, 44); rect(s, m + 5, 14, 3, 14, 34); ellipse(s, m, 13, 8.6, 2.6, left ? 57 : 34); }
+    if (kind === 1) { ellipse(s, m, 20, 10, 9.5, 43); ellipse(s, m - 4, 16, 3, 3, 44); rect(s, m, 6, 2, 6, 57); ellipse(s, m + 5, 8, 4, 2, 54); }
+    if (kind === 2) { ellipse(s, m, 21, 16, 8, 57); ellipse(s, m, 19, 15.5, 7.5, 35); for (const x of [-8, -1, 6]) limb(s, m + x, 15, m + x + 3, 20, 1, 34); }
+    if (kind === 3) { rect(s, m - 14, 14, 28, 14, 42); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) rect(s, m - 13 + i * 7, 15 + j * 6.6, 6, 5, 57); }
+    if (kind === 4) { ellipse(s, m, 22, 15, 6.5, 45); ellipse(s, m, 19, 14.5, 3.6, 46); if (left) { ellipse(s, m, 18.5, 12, 2.6, 58); rect(s, m - 5, 17, 2, 2, 54); rect(s, m + 3, 18, 2, 2, 43); } }
+    if (kind > 0 && kind < 4) for (let i = 0; i < 4 - left; i++) ellipse(s, m + 17 - i * 9, 17 + (i % 2) * 4, 6.5, 11, 0);   // bites
+    if (kind > 0 && kind < 4 && !left) { rect(s, m - 9, 26, 2, 1, 57); rect(s, m + 3, 27, 2, 1, 57); rect(s, m - 2, 25, 1, 1, 57); }
+    ellipse(s, m, 30, 20, 3, 0);
+    return plates[[kind, left]] = outline(s, 1);
+  }
+  // group: everyone is at the long table. who: companions standing behind when you eat on your own
+  function drawTable({ b, t, still, group, food, left = 4, who = [], open }) {
+    const S = G.screen, k = Math.round(b * 3);
+    drawCity({ kind: 'market', cam: 300, things: [], people: [], t, still });
+    for (const i of who) blit(S, walkers[i].stand, { 1: 22, 2: 54, 3: 86, 4: 214, 5: 262 }[i] - 17, 132, i > 3);
+    const seats = group ? [[2, 32], [1, 83], [0, 134], [3, 185], [4, 236], [5, 287]] : [[0, 160]];
+    for (const [i, x] of seats) blit(S, figure(i, 'table', i ? 1 : k, !!i && !!open), x - 36, 127);
+    const x0 = group ? 0 : 84, w = group ? 320 : 152;
+    rect(S, x0, 181, w, 1, 47); rect(S, x0, 182, w, 11, group ? 44 : 41); rect(S, x0, 192, w, 1, 47);
+    if (group) { rect(S, 0, 193, 320, 24, 34); for (let x = 0; x < 320; x += 20) { poly(S, [[x, 193], [x + 20, 193], [x + 10, 203]], 43); rect(S, x + 10, 204, 1, 13, 33); } rect(S, 0, 217, 320, 1, 47); }
+    else { rect(S, x0, 193, w, 4, 42); for (const x of [x0 + 6, x0 + w - 12]) { rect(S, x, 197, 6, 27, 42); rect(S, x, 197, 2, 27, 41); } }
+    if (group) for (const [i, x] of seats) { ellipse(S, x, 187, 12, 3.4, 45); ellipse(S, x, 186.4, 11, 2.8, 46); if (left) { rect(S, x - 2, 183, 5, 4, i % 2 ? 57 : 43); pset(S, x - 1, 184, 44); } }
+    else if (food != null) {
+      const f = plate(food, left); blit(S, f, 138, 160);
+      if ((food === 0 || food === 4) && left) for (let i = 0; i < 20; i++) if ((i + (still ? 0 : t * 6) | 0) % 5) for (const q of [-4, 4]) pset(S, 160 + q + Math.sin(i * .4 + (still ? 0 : t * 1.6) + q) * (1 + i * .12), 170 - i, 44);
+    }
+  }
+  return { paint, paintRoom, drawRoom, drawCity, CAST, FOUND_IN, drawPatio, drawTable, STREETS: Object.keys(CITY).filter(k => FOUND_IN[k]), walkers, sitters };
 })();

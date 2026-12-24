@@ -38,9 +38,9 @@ const AUDIO = (() => {
     return { stop, now() { if (due - ac.currentTime > .7) { stop(); set(0); } } };
   }
   const cue = {
-    in: s => note(196, { dur: s, to: 294, gain: .13, ratio: 1, index: .7, attack: s * .5 }),
+    in: (s, gain = .13) => note(196, { dur: s, to: 294, gain, ratio: 1, index: .7, attack: s * .5 }),
     hold: () => bell(587, .13),
-    out: s => note(294, { dur: s, to: 147, gain: .13, ratio: 1, index: .7, attack: s * .25 }),
+    out: (s, gain = .13) => note(294, { dur: s, to: 147, gain, ratio: 1, index: .7, attack: s * .25 }),
   };
   const blip = () => note(660, { dur: .09, gain: .06, ratio: 1, index: 3 });
   const step = i => note(i % 2 ? 92 : 82, { dur: .1, gain: .09, ratio: 1.7, index: 4 });

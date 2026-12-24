@@ -4,7 +4,7 @@
 html, body { height: 100%; }
 body { margin: 0; background: var(--night); color: var(--ink); font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#game { min-height: 100dvh; width: min(100%, max(320px, (100dvh - 380px) * 320 / 224)); margin: 0 auto; display: flex; flex-direction: column; }
+#game { min-height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); width: min(100%, max(320px, (100dvh - 380px) * 320 / 224)); margin: 0 auto; display: flex; flex-direction: column; }
 header { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--deep); }
 .gap { flex: 1; }
 header button, header select { min-height: 44px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; color: var(--soft); font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; }
@@ -45,6 +45,10 @@ label.field { display: grid; gap: 6px; font-weight: 650; }
 .step .soft { display: block; font-weight: 400; }
 .step output { text-align: center; font-size: 22px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
 .step .btn { padding: 0; font-size: 22px; }
+/* a verse keeps its lines */
+.verse { white-space: pre-line; font-size: 21px; line-height: 1.45; font-weight: 650; padding-inline-start: 14px; border-inline-start: 4px solid var(--coral); overflow-wrap: anywhere; }
+.steps { margin: 0; padding-inline-start: 1.5em; display: grid; gap: 10px; max-width: 62ch; }
+.steps li::marker { color: var(--gold); font-weight: 700; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 6px 8px 6px 0; text-align: start; vertical-align: top; border-bottom: 2px solid #2f389e; }
 th { color: var(--soft); font-weight: 600; font-size: 15px; }
@@ -53,6 +57,7 @@ td.new { color: var(--gold); font-weight: 700; }
 .entries { display: grid; gap: 14px; }
 .entry { display: grid; gap: 4px; padding-bottom: 12px; border-bottom: 2px solid #2f389e; overflow-wrap: anywhere; }
 .entry .note { white-space: pre-wrap; }
+.entry .row { gap: 0 20px; }
 .entry button { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--soft); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; }
 /* practice: the page goes quiet with the scene */
 body.quiet { background: #0b0420; }
