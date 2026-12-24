@@ -6,7 +6,7 @@
   caution2: 'You can pause, adapt or skip any practice. You can keep your eyes open, or just breathe without going deeper.',
   understood: 'I understand',
   room_t: 'The room', room: 'You begin here, on your own. The city is outside, and so are the people you will walk with.',
-  b478: '4-7-8 breath', b478_s: '4 breaths, about 1 minute', natural: 'Mindful breathing', natural_s: 'No holding, 2 minutes', derive: 'The dérive', derive_s: 'A glimpse of week 4, about 6 minutes', journal: 'Journal',
+  b478: '4-7-8 breath', b478_s: 'In for 4, hold for 7, out for 8', natural: 'Mindful breathing', natural_s: 'No holding, 2 minutes', derive: 'The dérive', derive_s: 'A glimpse of week 4, about 6 minutes', journal: 'Journal',
   pic_t: 'The Pic', pic_before: 'Take a picture of how you are now.', pic_after: 'Take the picture again.',
   q_body: 'How does your body feel?', q_emotion: 'Is there an emotion right now?', q_thought: 'Is a thought coming back again and again?',
   body: ['Light', 'Tense', 'Tired', 'Warm', 'Restless', 'Hard to say'], emotion: ['Calm', 'Joy', 'Worry', 'Sadness', 'Irritation', 'None I can name'], thought: ['Yes, one', 'Yes, many', 'Only in passing', 'It is quiet'],
@@ -17,7 +17,7 @@
   compare_t: 'Before and after', before: 'Before', after: 'After', body_l: 'Body', emotion_l: 'Emotion', thought_l: 'Thought', compare: 'Did it change? How? There is no right answer.',
   note: 'A line for your journal', note_ph: 'The session, a dream, a verse…', save: 'Save', saved: 'Saved in your journal, on this device only.', nosave: 'This browser does not let the game save. Copy your note if you want to keep it.',
   derive_t: 'The dérive', circle: 'Five people are waiting in the square. You will drift through the city together, with no destination.', intent_q: 'What do you want to walk with?', intents: ['Curiosity', 'Presence', 'Connection'],
-  stand: 'Before leaving, two breaths on your feet. Feel the ground, the air on your skin, the sounds around you.',
+  stand: 'Before leaving, a few breaths on your feet. Feel the ground, the air on your skin, the sounds around you.',
   corner_q: 'A corner. What calls you?', lures: { avenue: 'Lit windows, one above the other', alley: 'A very blue wall', market: 'The smell of coffee', park: 'Birds, somewhere close', plaza: 'Laughter and running water' },
   walk_hint: 'Walk slowly. If something catches your eye, look.', in2: 'In, two steps', out3: 'Out, three steps', walk: 'Walk', stop: 'Stop', look: 'Look', go_on: 'Keep walking',
   names: { lamp: 'a lamp', tree: 'a tree', bike: 'a bicycle', mural: 'a mural', cafe: 'a coffee', fountain: 'a fountain', cat: 'a cat', laundry: 'laundry' },
@@ -46,7 +46,7 @@
   days: [
     ['Night. The city sleeps. Mindfulness is paying attention to the present moment, on purpose, and without judging yourself. That is all we will practise.', 'One day done. A leaf has opened on the plant. Or maybe it was already there and you hadn’t looked.'],
     ['Your body is the only thing you need. Chair or cushion, neither is better: back straight, shoulders loose, and a place where you can stay for a while.', 'Before you go: when you skip a day, nothing breaks. You simply come back.'],
-    ['Today we change the breath: in for 4, hold for 7, out for 8. Four times, and then you let it go.', 'Look out of the window. In the building across the street, somebody has turned on a light.'],
+    ['Today we change the breath: in for 4, hold for 7, out for 8. A few times, and then you let it go.', 'Look out of the window. In the building across the street, somebody has turned on a light.'],
     ['Perhaps today it feels boring, or your mind won’t stay still. That is not a problem. Noticing it and coming back is the practice.', 'The light across the street is on again. At the same time as yours.'],
     ['Did you dream? Dreams change when we meditate. Write them down too, even if it is only one image.', 'There is somebody at that window, sitting very straight, eyes closed.'],
     ['Today the body scan is longer: 15 minutes. Go slowly. There is nowhere to get to.', 'The person across the street looked up and waved. You waved back.'],
@@ -56,4 +56,5 @@
   week_t: 'Week 1 complete', week: 'Seven days of breath and body, and now there are two of you. The courtyard, week 2, is still being built.',
   where: 'Your journal is kept only on this device. There is no account and nobody else can read it. Save a copy to take it to another phone.', backup: 'Save a copy', restore: 'Open a saved copy', backed: 'Copy saved', back_fail: 'Could not save the file', restored: 'Entries added: {n}', restore_bad: 'That file is not a journal copy',
   empty_free: 'How was it? A word is enough.',
+  adj_cycles: '4-7-8 breaths', adj_breath: 'Minutes of breathing in all', adj_mins: 'Minutes', in_book: 'In the book: {n}', less: 'Less', more: 'More',
 };

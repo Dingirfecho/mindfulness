@@ -19,6 +19,8 @@ What it covers: the seven days of week 1 (breathing, body scan, the Pic, the jou
 
 The journal stays on the device, in the browser's local storage. There is no account and nothing is sent anywhere. The journal screen can save a copy to a file and read it back on another device.
 
+Before each practice the person can change the number of 4-7-8 breaths and the minutes. The book's values are the starting point, and the choice is remembered.
+
 Free meditation shows no clock: the sky in the window goes from night to day and bells ring at the end. The bells are scheduled on the audio clock when the session starts. A phone that locks its screen can still silence a web page, so the store apps need a local notification for the alarm.
 
 Add `?fast=20` to the address to run the timers 20 times faster while testing.

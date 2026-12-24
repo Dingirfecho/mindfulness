@@ -8,7 +8,7 @@
 
   // ---- saved data, only in this browser
   let canSave = true;
-  let store = { lang: null, sound: true, seen: false, draft: '', journal: [], week: [], today: null };
+  let store = { lang: null, sound: true, seen: false, draft: '', journal: [], week: [], today: null, prefs: {} };
   try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { canSave = false; }
   if (!Array.isArray(store.journal)) store.journal = [];
   if (!Array.isArray(store.week)) store.week = [];
@@ -51,7 +51,7 @@
         const p = text && el('p', 'lead');
         if (p) { if (who) p.append(el('span', 'who', who() + ': ')); p.append(text()); }
         clear(title && el('h2', '', title()), p, extra?.(), box);
-        panel.querySelector('.btn')?.focus({ preventScroll: true });
+        (box.querySelector('.btn'))?.focus({ preventScroll: true });
       };
       again = show; show();
     });
@@ -104,6 +104,25 @@
   }
   const circle = () => [[0, 118, 194], [1, 96, 180], [2, 122, 170], [3, 204, 194], [4, 226, 180], [5, 200, 170]].map(([i, x, y]) => ({ i, x, y, phase: null, flip: x > 160 }));
   const GROUP = [[0, 158, 190], [1, 118, 180], [2, 90, 194], [3, 196, 178], [4, 60, 182], [5, 230, 192]];
+
+  // ---- what the person can change. The book's value is where each one starts, and their choice is remembered.
+  const RANGE = { cycles: [1, 16], stand: [1, 16], breath: [1, 60], scan: [3, 60] };
+  const pref = (key, book) => { const v = store.prefs?.[key]; return Number.isInteger(v) && v >= RANGE[key][0] && v <= RANGE[key][1] ? v : book; };
+  function adjust(...rows) {                                      // rows: [key, label, starting value, true when it is not the book's]
+    const box = el('div', 'adjust');
+    for (const [key, label, book, plain] of rows) {
+      const line = el('div', 'step'), out = el('output'), info = el('span', 'soft'), [lo, hi] = RANGE[key];
+      const set = v => {
+        store.prefs = { ...store.prefs, [key]: v }; if (v === book) delete store.prefs[key]; persist(); sync();
+      };
+      const less = button('−', () => set(Math.max(lo, pref(key, book) - 1)), 'center'), more = button('+', () => set(Math.min(hi, pref(key, book) + 1)), 'center');
+      less.setAttribute('aria-label', `${T.less}: ${label}`); more.setAttribute('aria-label', `${T.more}: ${label}`); out.setAttribute('aria-live', 'polite');
+      const sync = () => { const v = pref(key, book); out.textContent = v; less.disabled = v <= lo; more.disabled = v >= hi; info.textContent = plain ? '' : T.in_book.replace('{n}', book); };
+      const name = el('span', 'name', label); name.append(info); line.append(name, less, out, more); sync(); box.append(line);
+    }
+    return box;
+  }
+  const stack = (...kids) => { const d = el('div', 'stack'); d.append(...kids.filter(Boolean)); return d; };
 
   // ---- timed practices. Each has Pause and End here, and resolves when it is over.
   // body(): keeps the words of the panel up to date
@@ -213,7 +232,7 @@
   }
   const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
   const daysSince = d => Math.round((Date.parse(today()) - Date.parse(d)) / 864e5);
-  const dayName = n => T.day_n.replace('{n}', n), scanMinutes = n => n > 5 ? 15 : 10;
+  const dayName = n => T.day_n.replace('{n}', n), scanBook = n => n > 5 ? 15 : 10;
 
   async function home() {
     AUDIO.play('room'); breath = 0; count = null;
@@ -222,7 +241,7 @@
     const go = await ask({
       title: () => T.room_t, text: () => done >= 7 ? T.week : done ? T.week_n.replace('{n}', done) : T.room, menu: true, opts: () => [
         done >= 7 ? { v: 'redo', label: T.week_redo, small: T.week_redo_s }
-          : { v: 'day', label: dayName(n), small: resumed ? T.day_resume : store.week.at(-1) === today() ? T.day_more : T.day_s.replace('{m}', 5 + scanMinutes(n)), main: true },
+          : { v: 'day', label: dayName(n), small: resumed ? T.day_resume : store.week.at(-1) === today() ? T.day_more : T.day_s.replace('{m}', pref('breath', 5) + pref('scan', scanBook(n))), main: true },
         { v: 'free', label: T.free, small: T.free_s }, { v: 'b478', label: T.b478, small: T.b478_s },
         { v: 'derive', label: T.derive, small: T.derive_s }, { v: 'journal', label: T.journal + (store.journal.length ? ` (${store.journal.length})` : '') }],
     });
@@ -245,13 +264,15 @@
     const e = { k: 'day', n, before: store.today.before };
     if (!store.today.breath) {
       const holds = n > 2;
-      await ask({ title: () => holds ? T.b478 : T.natural, text: () => holds ? T.sit : T.sit_natural, extra: () => holds && el('p', 'soft', T.ears), opts: () => [{ v: 1, label: T.begin, main: true }] });
+      await ask({ title: () => holds ? T.b478 : T.natural, text: () => holds ? T.sit : T.sit_natural, extra: () => holds ? stack(el('p', 'soft', T.ears), adjust(['cycles', T.adj_cycles, 4], ['breath', T.adj_breath, 5])) : adjust(['breath', T.adj_mins, 5]), opts: () => [{ v: 1, label: T.begin, main: true }] });
       AUDIO.play(null); breath = 0; tint = quietTint(.55); await wait(1.5 * speed);
-      if (holds) { if (!await breathe(4)) await natural(224, 'own_rhythm'); } else await natural(300, 'notice');
+      const total = pref('breath', 5) * 60, cycles = pref('cycles', 4), rest = total - cycles * 19;
+      if (!holds) await natural(total, 'notice');
+      else if (!await breathe(cycles) && rest > 15) await natural(rest, 'own_rhythm');   // what is left of the time, without holding
       tint = null; breath = .5; store.today.breath = true; persist();
     }
-    await ask({ title: () => T.scan_t, text: () => T.scan_d.replace('{list}', T.parts.join(', ').toLocaleLowerCase(lang)), opts: () => [{ v: 1, label: T.begin, main: true }] });
-    AUDIO.play(null); tint = quietTint(.55); await bodyScan(scanMinutes(n) * 60); tint = null; breath = .5; AUDIO.play('room');
+    await ask({ title: () => T.scan_t, text: () => T.scan_d.replace('{list}', T.parts.join(', ').toLocaleLowerCase(lang)), extra: () => adjust(['scan', T.adj_mins, scanBook(n)]), opts: () => [{ v: 1, label: T.begin, main: true }] });
+    AUDIO.play(null); tint = quietTint(.55); await bodyScan(pref('scan', scanBook(n)) * 60); tint = null; breath = .5; AUDIO.play('room');
     e.after = await pic(true);
     await writeNote(e, () => T.compare_t, () => T.compare, () => comparison(e));
     store.week.push(today()); store.today = null; persist();
@@ -267,9 +288,9 @@
 
   async function quick() {
     const e = { k: 'b478', before: await pic(false) };
-    await ask({ title: () => T.b478, text: () => T.sit, extra: () => el('p', 'soft', T.ears), opts: () => [{ v: 1, label: T.begin, main: true }] });
+    await ask({ title: () => T.b478, text: () => T.sit, extra: () => stack(el('p', 'soft', T.ears), adjust(['cycles', T.adj_cycles, 4])), opts: () => [{ v: 1, label: T.begin, main: true }] });
     AUDIO.play(null); breath = 0; tint = quietTint(.38);
-    await wait(1.5 * speed); await breathe(4); await wait(1);
+    await wait(1.5 * speed); await breathe(pref('cycles', 4)); await wait(1);
     tint = null; breath = .5; AUDIO.play('room');
     e.after = await pic(true);
     await writeNote(e, () => T.compare_t, () => T.compare, () => comparison(e));
@@ -359,8 +380,8 @@
     await scene(() => showCity(plaza(120)));
     await say(() => T.derive_t, () => T.circle);
     e.intent = await ask({ title: () => T.intent_q, opts: () => T.intents.map((label, v) => ({ v, label })) });
-    await say(null, () => T.stand, () => T.begin);
-    AUDIO.play(null); breath = 0; tint = quietTint(.5); await breathe(2); tint = null; AUDIO.play('walk');
+    await ask({ text: () => T.stand, extra: () => adjust(['stand', T.adj_cycles, 2, true]), opts: () => [{ v: 1, label: T.begin, main: true }] });
+    AUDIO.play(null); breath = 0; tint = quietTint(.5); await breathe(pref('stand', 2)); tint = null; AUDIO.play('walk');
     let at = 'plaza';
     for (let i = 0; i < 2; i++) { at = await corner(at); await walk(at, false, e); }
 

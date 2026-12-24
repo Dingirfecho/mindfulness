@@ -6,7 +6,7 @@
   caution2: 'Vous pouvez interrompre, adapter ou sauter chaque pratique. Vous pouvez garder les yeux ouverts, ou simplement respirer sans aller plus loin.',
   understood: 'J’ai compris',
   room_t: 'La chambre', room: 'Vous commencez ici, en solitaire. Dehors, il y a la ville, et les gens avec qui vous allez marcher.',
-  b478: 'Respiration 4-7-8', b478_s: '4 respirations, environ 1 minute', natural: 'Respiration consciente', natural_s: 'Sans retenir l’air, 2 minutes', derive: 'La dérive', derive_s: 'Un aperçu de la semaine 4, environ 6 minutes', journal: 'Journal',
+  b478: 'Respiration 4-7-8', b478_s: 'Inspirer sur 4, retenir sur 7, expirer sur 8', natural: 'Respiration consciente', natural_s: 'Sans retenir l’air, 2 minutes', derive: 'La dérive', derive_s: 'Un aperçu de la semaine 4, environ 6 minutes', journal: 'Journal',
   pic_t: 'La photo', pic_before: 'Prenez une photo de votre état présent.', pic_after: 'Prenez la photo une seconde fois.',
   q_body: 'Comment se sent votre corps ?', q_emotion: 'Y a-t-il une émotion en ce moment ?', q_thought: 'Une pensée revient-elle sans cesse ?',
   body: ['Léger', 'Tendu', 'Fatigué', 'Chaud', 'Agité', 'Difficile à dire'], emotion: ['Calme', 'Joie', 'Inquiétude', 'Tristesse', 'Irritation', 'Aucune que je puisse nommer'], thought: ['Oui, une', 'Oui, plusieurs', 'Seulement en passant', 'C’est silencieux'],
@@ -17,7 +17,7 @@
   compare_t: 'Avant et après', before: 'Avant', after: 'Après', body_l: 'Corps', emotion_l: 'Émotion', thought_l: 'Pensée', compare: 'Quelque chose a changé ? Comment ? Il n’y a pas de bonne réponse.',
   note: 'Une ligne pour votre journal', note_ph: 'La séance, un rêve, un vers…', save: 'Enregistrer', saved: 'Enregistré dans votre journal, sur cet appareil uniquement.', nosave: 'Ce navigateur empêche le jeu d’enregistrer. Copiez votre note pour la garder.',
   derive_t: 'La dérive', circle: 'Cinq personnes attendent sur la place. Vous allez dériver ensemble dans la ville, sans destination.', intent_q: 'Avec quoi voulez-vous marcher ?', intents: ['Curiosité', 'Présence', 'Lien'],
-  stand: 'Avant de partir, deux respirations debout. Sentez le sol, l’air sur la peau, les sons autour de vous.',
+  stand: 'Avant de partir, quelques respirations debout. Sentez le sol, l’air sur la peau, les sons autour de vous.',
   corner_q: 'Un coin de rue. Qu’est-ce qui vous appelle ?', lures: { avenue: 'Des fenêtres allumées, les unes sur les autres', alley: 'Un mur très bleu', market: 'L’odeur du café', park: 'Des oiseaux, tout près', plaza: 'Des rires et de l’eau qui coule' },
   walk_hint: 'Marchez lentement. Si quelque chose attire votre attention, regardez.', in2: 'Inspirez, deux pas', out3: 'Expirez, trois pas', walk: 'Marcher', stop: 'S’arrêter', look: 'Regarder', go_on: 'Continuer à marcher',
   names: { lamp: 'un réverbère', tree: 'un arbre', bike: 'un vélo', mural: 'une fresque', cafe: 'un café', fountain: 'une fontaine', cat: 'un chat', laundry: 'du linge' },
@@ -46,7 +46,7 @@
   days: [
     ['Il fait nuit. La ville dort. La pleine conscience, c’est porter attention au moment présent, volontairement et sans se juger. Nous n’allons pratiquer que cela.', 'Un jour de fait. Une feuille s’est ouverte sur la plante. Ou peut-être était-elle déjà là, sans que vous l’ayez regardée.'],
     ['Votre corps est la seule chose dont vous avez besoin. Chaise ou coussin, aucun n’est meilleur : le dos droit, les épaules souples, et un endroit où rester un moment.', 'Avant de partir : si vous sautez un jour, rien ne se casse. Vous revenez, tout simplement.'],
-    ['Aujourd’hui le souffle change : inspirer sur 4, retenir sur 7, expirer sur 8. Quatre fois, puis vous le laissez aller.', 'Regardez par la fenêtre. Dans l’immeuble d’en face, quelqu’un a allumé une lumière.'],
+    ['Aujourd’hui le souffle change : inspirer sur 4, retenir sur 7, expirer sur 8. Quelques fois, puis vous le laissez aller.', 'Regardez par la fenêtre. Dans l’immeuble d’en face, quelqu’un a allumé une lumière.'],
     ['Peut-être que l’ennui viendra aujourd’hui, ou que l’esprit ne tiendra pas en place. Ce n’est pas un problème. Le remarquer et revenir, c’est la pratique.', 'La lumière d’en face est encore allumée. À la même heure que la vôtre.'],
     ['Avez-vous rêvé ? Les rêves changent quand on médite. Notez-les aussi, même s’il n’y a qu’une image.', 'Il y a quelqu’un à cette fenêtre, le dos bien droit, les yeux fermés.'],
     ['Aujourd’hui le scan corporel est plus long : 15 minutes. Allez lentement. Il n’y a nulle part où arriver.', 'La personne d’en face a levé les yeux et vous a fait signe. Vous lui avez répondu.'],
@@ -56,4 +56,5 @@
   week_t: 'Semaine 1 terminée', week: 'Sept jours de souffle et de corps, et vous voilà deux. La cour, la semaine 2, est encore en travaux.',
   where: 'Votre journal est gardé uniquement sur cet appareil. Il n’y a pas de compte et personne d’autre ne peut le lire. Enregistrez une copie pour l’emporter sur un autre téléphone.', backup: 'Enregistrer une copie', restore: 'Ouvrir une copie enregistrée', backed: 'Copie enregistrée', back_fail: 'Impossible d’enregistrer le fichier', restored: 'Entrées ajoutées : {n}', restore_bad: 'Ce fichier n’est pas une copie du journal',
   empty_free: 'Comment c’était ? Un mot suffit.',
+  adj_cycles: 'Respirations 4-7-8', adj_breath: 'Minutes de respiration au total', adj_mins: 'Minutes', in_book: 'Dans le livre : {n}', less: 'Moins', more: 'Plus',
 };
