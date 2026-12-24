@@ -7,6 +7,7 @@ Los textos largos están en `store/texts/<idioma>.md`. Lo marcado con **(Federic
 | Campo | Valor |
 |---|---|
 | Nombre | Scientific Mindfulness |
+| Nombre bajo el ícono | iPhone: Sci Mindful. Android: Mindfulness |
 | Identificador | com.vajrakula.mindfulness |
 | Versión | 1.0.0 |
 | Idioma principal | English (U.S.) |
