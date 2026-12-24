@@ -118,4 +118,5 @@
     ['El último día. Camina como el primero, y nota qué cambió.', 'Ya están todos en la plaza. Te esperan.'],
   ],
   fin_t: 'Llegaste al final', fin: ['Hace cuatro semanas estabas a solas en una habitación, respirando.', 'Aprendiste a usar la respiración y el cuerpo como foco, y a mantener ese foco en distintas posiciones, al comer y al caminar.', 'De aquí en más la práctica tiene tres lugares: lo que pasa dentro de ti, lo que pasa entre las personas y lo que se construye en comunidad. Quizás uno te guste más que los otros. Haz un poco de cada uno.', 'Meditar también es esto: compartir lo que encuentras y escuchar lo que encuentran los demás. Gracias por caminar con nosotros.'], credit: 'Basado en el libro Scientific Mindfulness, de Federico Andino.',
+  about: 'El libro y Vajrakula', about_s: 'De dónde sale este juego', book_en: 'El libro en inglés', book_es: 'El libro en castellano', site_s: 'Quiénes están detrás',
 };

@@ -26,6 +26,7 @@ h1, h2 { font-size: 24px; line-height: 1.2; font-weight: 800; color: var(--gold)
 .btn small { display: block; font-size: 14px; font-weight: 450; color: var(--soft); }
 .btn.main { background: var(--coral); color: #2a0524; text-align: center; box-shadow: inset 3px 3px 0 #ffb09a, inset -3px -3px 0 var(--coral-lo); font-weight: 800; }
 .btn.main small { color: #4a0a2c; font-weight: 600; }
+a.btn { display: block; text-decoration: none; }
 .btn.center { text-align: center; }
 .btn:hover:not(:disabled) { filter: brightness(1.12); }
 .btn:active:not(:disabled) { box-shadow: inset 3px 3px 0 #171b5c; }

@@ -354,13 +354,25 @@
         ...done < 7 ? [{ v: 'day', label: dayName(w, n), small: resumed ? T.day_resume : week().at(-1) === today() ? T.day_more : T.day_s[w - 1].replace('{m}', minutes(w, n)), main: true }]
           : [w < 4 ? { v: 'on', label: label('next_week', w + 1), small: T.places[w], main: true } : { v: 'fin', label: T.fin_t, main: true }, { v: 'redo', label: T.week_redo, small: T.week_redo_s }],
         { v: 'free', label: T.free, small: T.free_s }, { v: 'practices', label: T.practices, small: T.practices_s }, { v: 'group', label: T.group, small: T.group_s },
-        { v: 'weeks', label: T.weeks_t, small: T.weeks_s }, { v: 'journal', label: T.journal + (store.journal.length ? ` (${store.journal.length})` : '') }],
+        { v: 'weeks', label: T.weeks_t, small: T.weeks_s }, { v: 'journal', label: T.journal + (store.journal.length ? ` (${store.journal.length})` : '') }, { v: 'about', label: T.about, small: T.about_s }],
     });
     if (go === 'on') { store.w++; persist(); return start(home); }
     if (go === 'redo') { store.weeks[w - 1] = []; store.today = null; persist(); return start(home); }
-    start({ day, free, practices, group, weeks, journal, fin: () => finale().then(() => start(home)) }[go]);
+    start({ day, free, practices, group, weeks, journal, about, fin: () => finale().then(() => start(home)) }[go]);
   }
   const backTo = () => ({ v: null, label: T.back });
+  // The book, in its two editions, and the site. They open outside the game.
+  function links() {
+    const box = el('div', 'opts');
+    for (const [url, name, small] of [['https://www.amazon.com/dp/B0FQXXMVN5', T.book_en, 'Scientific Mindfulness, Amazon'], ['https://www.amazon.com/dp/B0FR9LVCL3', T.book_es, 'Mindfulness científica, Amazon'], ['https://www.vajrakula.com', 'vajrakula.com', T.site_s]]) {
+      const a = el('a', 'btn', name); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.append(el('small', '', small)); box.append(a);
+    }
+    return box;
+  }
+  async function about() {
+    await ask({ title: () => T.about, text: () => T.credit, extra: links, opts: () => [{ v: 1, label: T.back, main: true }] });
+    start(home);
+  }
   async function weeks() {
     const w = await ask({ title: () => T.weeks_t, text: () => T.weeks_d, menu: true, opts: () => [...T.places.map((p, i) => ({ v: i + 1, label: `${label('week_l', i + 1)}: ${p}`, small: label('days_done', 0, store.weeks[i].length), main: i + 1 === store.w })), backTo()] });
     if (w) { store.w = w; persist(); }
@@ -431,7 +443,7 @@
     AUDIO.play('walk');
     await scene(() => showCity({ kind: 'plaza', cam: 420, things: [{ type: 'fountain', x: 580 }], people: circle() }));
     for (const i of T.fin.keys()) await say(() => i ? null : T.fin_t, () => T.fin[i]);
-    await ask({ title: () => T.wends[3], extra: () => el('p', 'soft', T.credit), opts: () => [{ v: 1, label: T.home, main: true }] });
+    await ask({ title: () => T.wends[3], extra: () => stack(el('p', 'soft', T.credit), links()), opts: () => [{ v: 1, label: T.home, main: true }] });
   }
 
   // one practice on its own, with the Pic before and after
