@@ -1,0 +1,28 @@
+{
+  "name": "mindfulness-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "iPhone and Android apps of Scientific Mindfulness (Capacitor, wraps apps/web).",
+  "scripts": {
+    "build": "node build-www.mjs",
+    "sync": "node build-www.mjs && cap sync",
+    "assets": "node make-assets.cjs",
+    "ios": "node build-www.mjs && cap sync ios && cap open ios",
+    "android": "node build-www.mjs && cap sync android && cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/preferences": "^9.0.3",
+    "@capacitor/share": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}

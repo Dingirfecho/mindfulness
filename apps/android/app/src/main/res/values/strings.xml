@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mindfulness</string>
+    <string name="title_activity_main">Scientific Mindfulness</string>
+    <string name="package_name">com.vajrakula.mindfulness</string>
+    <string name="custom_url_scheme">com.vajrakula.mindfulness</string>
+</resources>
