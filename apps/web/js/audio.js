@@ -3,6 +3,7 @@ const AUDIO = (() => {
   let ac, out, music, on = true;
   function wake() {
     if (!ac) {
+      try { navigator.audioSession.type = 'playback'; } catch { /* only Safari: ring even with the mute switch on */ }
       try { ac = new (self.AudioContext || self.webkitAudioContext)(); } catch { return; }
       out = ac.createGain(); out.gain.value = on ? .5 : 0;
       const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;

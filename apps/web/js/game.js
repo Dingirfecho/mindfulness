@@ -15,7 +15,7 @@
   store.weeks = [0, 1, 2, 3].map(i => Array.isArray(store.weeks[i]) ? store.weeks[i] : []); delete store.week;
   if (![1, 2, 3, 4].includes(store.w)) store.w = 1;
   const week = () => store.weeks[store.w - 1];                    // the dates of the days done in the current week
-  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); return canSave = true; } catch { return canSave = false; } };
+  const persist = () => { try { const json = JSON.stringify(store); localStorage.setItem(KEY, json); self.NATIVE?.keep(json); return canSave = true; } catch { return canSave = false; } };
   const wanted = store.lang || (navigator.languages || []).map(l => l.slice(0, 2)).find(l => LANGS.includes(l)) || 'en';
   let T = I18N[LANGS.includes(wanted) ? wanted : 'en'], lang = LANGS.includes(wanted) ? wanted : 'en';
 
@@ -76,7 +76,7 @@
   let lock, ring = null;
   document.addEventListener('visibilitychange', async () => { if (!document.hidden && document.body.classList.contains('quiet')) try { lock = await navigator.wakeLock?.request('screen'); } catch { /* not available */ } });
   async function quiet(on) {                                     // keeps the phone awake during a practice
-    document.body.classList.toggle('quiet', on);
+    document.body.classList.toggle('quiet', on); self.NATIVE?.awake(on);
     try { if (on) lock = await navigator.wakeLock?.request('screen'); else { await lock?.release(); lock = null; } } catch { /* not available */ }
   }
   function start(flow, ...args) {

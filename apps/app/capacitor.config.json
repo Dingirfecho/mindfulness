@@ -1,0 +1,12 @@
+{
+  "appId": "com.vajrakula.mindfulness",
+  "appName": "Scientific Mindfulness",
+  "webDir": "www",
+  "ios": { "path": "../ios", "contentInset": "never", "backgroundColor": "#24104a" },
+  "android": { "path": "../android", "backgroundColor": "#24104a" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#24104a", "showSpinner": false },
+    "SystemBars": { "style": "DARK", "insetsHandling": "native", "initialViewportFitValueHint": "cover" },
+    "LocalNotifications": { "smallIcon": "ic_stat_bell", "iconColor": "#24104a", "presentationOptions": [] }
+  }
+}

@@ -1,0 +1,26 @@
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Libro fuente y archivos pesados que no van al repo
+*.pdf
+*.zip
+
+# Node / web
+node_modules/
+dist/
+build/
+.next/
+.env*
+
+# iOS
+apps/ios/**/xcuserdata/
+apps/ios/**/DerivedData/
+apps/ios/Pods/
+
+# Android
+apps/android/.gradle/
+apps/android/**/build/
+apps/android/local.properties
+*.keystore
+*.jks
