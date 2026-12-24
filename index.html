@@ -29,6 +29,8 @@ a.main { background: #ff6b5e; color: #2a0524; box-shadow: inset 3px 3px 0 #ffb09
 a.main small { color: #4a0a2c; font-weight: 600; }
 a[href]:hover { filter: brightness(1.12); }
 a:not([href]) { background: #232868; color: #c9c4f4; box-shadow: none; }
+nav { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 6px; }
+nav a { min-height: 44px; padding: 11px 0; background: none; box-shadow: none; color: #ffd94a; font-weight: 600; text-decoration: underline; }
 :focus-visible { outline: 3px solid #ffd94a; outline-offset: 2px; }
 </style>
 </head>
@@ -42,6 +44,11 @@ a:not([href]) { background: #232868; color: #c9c4f4; box-shadow: none; }
     <a id="web" class="main" href="apps/web/"><span>Play on the web</span><small></small></a>
     <a id="play"><span>Google Play</span><small></small></a>
     <a id="apple"><span>App Store</span><small></small></a>
+    <nav>
+      <a id="book-en" href="https://www.amazon.com/dp/B0FQXXMVN5">The book in English</a>
+      <a id="book-es" href="https://www.amazon.com/dp/B0FR9LVCL3">The book in Spanish</a>
+      <a href="https://www.vajrakula.com">vajrakula.com</a>
+    </nav>
   </section>
 </main>
 <script>
@@ -51,21 +58,22 @@ const STORES = {
   apple: '',   // https://apps.apple.com/app/id...
 };
 
-// name, about, web, web note, Google Play note, App Store note, coming soon
+// name, about, web, web note, Google Play note, App Store note, coming soon, the book in each language
 const TEXT = {
-  en: ['English', 'Four weeks of mindfulness, played like a 16-bit adventure.', 'Play on the web', 'Now, in this browser. Nothing to install', 'For Android', 'For iPhone and iPad', 'coming soon'],
-  es: ['Castellano', 'Cuatro semanas de mindfulness, como una aventura de 16 bits.', 'Jugar en la web', 'Ahora, en este navegador. Sin instalar nada', 'Para Android', 'Para iPhone y iPad', 'próximamente'],
-  pt: ['Português', 'Quatro semanas de mindfulness, como uma aventura de 16 bits.', 'Jogar na web', 'Agora, neste navegador. Sem instalar nada', 'Para Android', 'Para iPhone e iPad', 'em breve'],
-  fr: ['Français', 'Quatre semaines de pleine conscience, comme une aventure en 16 bits.', 'Jouer sur le web', 'Maintenant, dans ce navigateur. Rien à installer', 'Pour Android', 'Pour iPhone et iPad', 'bientôt'],
-  el: ['Ελληνικά', 'Τέσσερις εβδομάδες ενσυνειδητότητας, σαν περιπέτεια 16 bit.', 'Παίξτε στον ιστό', 'Τώρα, σε αυτόν τον περιηγητή. Χωρίς εγκατάσταση', 'Για Android', 'Για iPhone και iPad', 'σύντομα'],
-  hi: ['हिन्दी', 'चार हफ़्तों का माइंडफुलनेस, 16-बिट खेल की तरह।', 'वेब पर खेलें', 'अभी, इसी ब्राउज़र में। कुछ इंस्टॉल नहीं करना', 'Android के लिए', 'iPhone और iPad के लिए', 'जल्द आ रहा है'],
+  en: ['English', 'Four weeks of mindfulness, played like a 16-bit adventure.', 'Play on the web', 'Now, in this browser. Nothing to install', 'For Android', 'For iPhone and iPad', 'coming soon', 'The book in English', 'The book in Spanish'],
+  es: ['Castellano', 'Cuatro semanas de mindfulness, como una aventura de 16 bits.', 'Jugar en la web', 'Ahora, en este navegador. Sin instalar nada', 'Para Android', 'Para iPhone y iPad', 'próximamente', 'El libro en inglés', 'El libro en castellano'],
+  pt: ['Português', 'Quatro semanas de mindfulness, como uma aventura de 16 bits.', 'Jogar na web', 'Agora, neste navegador. Sem instalar nada', 'Para Android', 'Para iPhone e iPad', 'em breve', 'O livro em inglês', 'O livro em espanhol'],
+  fr: ['Français', 'Quatre semaines de pleine conscience, comme une aventure en 16 bits.', 'Jouer sur le web', 'Maintenant, dans ce navigateur. Rien à installer', 'Pour Android', 'Pour iPhone et iPad', 'bientôt', 'Le livre en anglais', 'Le livre en espagnol'],
+  el: ['Ελληνικά', 'Τέσσερις εβδομάδες ενσυνειδητότητας, σαν περιπέτεια 16 bit.', 'Παίξτε στον ιστό', 'Τώρα, σε αυτόν τον περιηγητή. Χωρίς εγκατάσταση', 'Για Android', 'Για iPhone και iPad', 'σύντομα', 'Το βιβλίο στα αγγλικά', 'Το βιβλίο στα ισπανικά'],
+  hi: ['हिन्दी', 'चार हफ़्तों का माइंडफुलनेस, 16-बिट खेल की तरह।', 'वेब पर खेलें', 'अभी, इसी ब्राउज़र में। कुछ इंस्टॉल नहीं करना', 'Android के लिए', 'iPhone और iPad के लिए', 'जल्द आ रहा है', 'किताब अंग्रेज़ी में', 'किताब स्पेनिश में'],
 };
 const KEY = 'mindfulness.v1', $ = id => document.getElementById(id);   // the game's own save, so both share the language
 const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const show = lang => {
-  const [, about, web, note, android, ios, soon] = TEXT[lang];
+  const [, about, web, note, android, ios, soon, bookEn, bookEs] = TEXT[lang];
   document.documentElement.lang = $('lang').value = lang; $('about').textContent = about;
   const fill = (id, title, small) => { if (title) $(id).querySelector('span').textContent = title; $(id).querySelector('small').textContent = small; };
+  $('book-en').textContent = bookEn; $('book-es').textContent = bookEs;
   fill('web', web, note);
   for (const [id, text] of [['play', android], ['apple', ios]]) {
     if (STORES[id]) $(id).href = STORES[id]; else $(id).setAttribute('aria-disabled', 'true');

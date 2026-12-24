@@ -118,4 +118,5 @@
     ['The last day. Walk as you did on the first one, and notice what changed.', 'They are all in the square already, waiting for you.'],
   ],
   fin_t: 'You made it to the end', fin: ['Four weeks ago you were alone in a room, breathing.', 'You learned to use the breath and the body as a focus, and to keep that focus in different positions, while eating and while walking.', 'From here on, the practice has three places: what happens inside you, what happens between people, and what you build in community. You may like one more than the others. Do a little of each.', 'Meditating is also this: sharing what you find, and listening to what others find. Thank you for walking with us.'], credit: 'Based on the book Scientific Mindfulness, by Federico Andino.',
+  about: 'The book and Vajrakula', about_s: 'Where this game comes from', book_en: 'The book in English', book_es: 'The book in Spanish', site_s: 'The people behind it',
 };
