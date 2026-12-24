@@ -15,7 +15,8 @@
   store.weeks = [0, 1, 2, 3].map(i => Array.isArray(store.weeks[i]) ? store.weeks[i] : []); delete store.week;
   if (![1, 2, 3, 4].includes(store.w)) store.w = 1;
   // The player's character: one being and an index into ART.LOOKS for each thing that can change.
-  const PLAIN = { kin: 'human', skin: 0, hair: 0, tone: 1, beard: 0, top: 0, topc: 0, legs: 0, legc: 0, shoe: 0, extra: 0 };
+  const PLAIN = { kin: 'human', form: 2, skin: 0, hair: 0, tone: 1, beard: 0, top: 0, topc: 0, legs: 0, legc: 0, shoe: 0, sole: 0, extra: 0 };
+  const OUTFIT = [{ top: 5, legs: 2 }, { top: 1, legs: 0 }, { top: 0, legs: 0 }];      // what each form starts in: feminine, masculine, non-binary
   const tidy = m => Object.fromEntries(Object.entries(PLAIN).map(([k, v]) => [k, k === 'kin' ? Object.hasOwn(ART.BEINGS, m?.kin) ? m.kin : v : ART.LOOKS[k][m?.[k]] === undefined ? v : m[k]]));
   ART.dress(tidy(store.me));
   const week = () => store.weeks[store.w - 1];                    // the dates of the days done in the current week
@@ -369,17 +370,20 @@
   // Who you are in the city. Everything is drawn at once and saved when the person is happy with it.
   async function character() {
     let me = tidy(store.me), tab = 0;
-    const id = run, TABS = [null, ['skin', 'hair', 'tone', 'beard'], ['top', 'topc', 'legs', 'legc'], ['shoe', 'extra']], L = ART.LOOKS;
+    const id = run, TABS = [null, ['skin', 'hair', 'tone', 'beard'], ['top', 'topc', 'legs', 'legc'], ['sole', 'shoe', 'extra']], L = ART.LOOKS;
     await scene(() => { ART.dress(me); draw = t => { paint('look'); ART.drawLook(t, still.matches); }; });
     document.body.classList.add('dressing');
     await new Promise(ok => {
       const set = more => { me = { ...me, ...more }; ART.dress(me); };
-      const be = kin => { const [skin, hair, tone, beard] = ART.BEINGS[kin].is; return { kin, skin, hair, tone, beard }; };
+      const be = (kin, form = me.form) => { const b = ART.BEINGS[kin], [skin, tone] = b.is; return { kin, form, skin, tone, hair: b.hair[form], beard: b.beard?.[form] ?? 0 }; };
+      const nameOf = kin => { const n = T.beings[kin][0]; return Array.isArray(n) ? n[me.form] : n; };
+      // Clothes change with the form only while the person has not chosen their own.
+      const turnInto = form => { const o = OUTFIT[me.form]; set({ ...be(me.kin, form), ...(me.top === o.top && me.legs === o.legs ? OUTFIT[form] : {}) }); };
       const row = k => {
         const line = el('div', 'step pick'), out = el('output'), n = L[k].length, names = T.look_names[k];
         const sync = () => {
           const v = L[k][me[k]]; out.replaceChildren();
-          if (names) out.textContent = names[me[k]];
+          if (names) { out.textContent = names[me[k]]; if (me[k] >= ART.HAUTE[k]) out.append(el('small', '', T.haute)); }
           else { const c = el('span', 'swatch'); c.style.background = ART.css(Array.isArray(v) ? v[0] : v); out.append(c, el('span', 'sr', `${me[k] + 1} / ${n}`)); }
         };
         const turn = d => { set({ [k]: (me[k] + d + n) % n }); sync(); }, less = button('◀', () => turn(-1), 'center'), more = button('▶', () => turn(1), 'center');
@@ -388,22 +392,24 @@
       };
       const beings = () => {
         const box = el('div', 'stack'), about = el('p', 'lead'); about.setAttribute('aria-live', 'polite');
-        const tell = () => { about.replaceChildren(el('span', 'who', T.beings[me.kin][0] + '. '), T.beings[me.kin][1]); };
+        const tell = () => { about.replaceChildren(el('span', 'who', nameOf(me.kin) + '. '), T.beings[me.kin][1]); };
         T.kinds.forEach((name, g) => {
           const grid = el('div', 'beings');
           for (const [kin, b] of Object.entries(ART.BEINGS)) if (b.group === g) {
             const it = button('', () => { set(be(kin)); tell(); for (const x of box.querySelectorAll('.being')) x.setAttribute('aria-pressed', x === it); }, 'being');
-            it.append(ART.portrait({ ...PLAIN, ...be(kin) }), el('span', '', T.beings[kin][0])); it.setAttribute('aria-pressed', kin === me.kin); grid.append(it);
+            it.append(ART.portrait({ ...PLAIN, ...be(kin), ...OUTFIT[me.form] }), el('span', '', nameOf(kin))); it.setAttribute('aria-pressed', kin === me.kin); grid.append(it);
           }
           box.append(el('h3', '', name), grid);
         });
-        tell(); about.className = 'lead tell'; box.prepend(about); return box;
+        const forms = el('div', 'tabs three'); forms.setAttribute('role', 'group'); forms.setAttribute('aria-label', T.look_form);
+        T.look_forms.forEach((name, i) => { const b = button(name, () => { turnInto(i); show(); panel.querySelectorAll('.three .btn')[i].focus({ preventScroll: true }); }, 'center'); b.setAttribute('aria-pressed', i === me.form); forms.append(b); });
+        tell(); about.className = 'lead tell'; box.prepend(forms, about); return box;
       };
       const show = () => {
         const tabs = el('div', 'tabs'), acts = el('div', 'opts two');
         T.look_tabs.forEach((name, i) => { const b = button(name, () => { tab = i; show(); }, 'center'); b.setAttribute('aria-pressed', i === tab); tabs.append(b); });
         const any = n => Math.floor(Math.random() * n), kins = Object.keys(ART.BEINGS);
-        acts.append(button(T.look_random, () => { set({ ...be(kins[any(kins.length)]), ...Object.fromEntries(['top', 'topc', 'legs', 'legc', 'shoe', 'extra'].map(k => [k, any(L[k].length)])) }); show(); }, 'center'),
+        acts.append(button(T.look_random, () => { set({ ...be(kins[any(kins.length)], any(3)), ...Object.fromEntries(['top', 'topc', 'legs', 'legc', 'shoe', 'sole', 'extra'].map(k => [k, any(L[k].length)])) }); show(); }, 'center'),
           button(T.look_done, () => { if (id !== run) return; again = null; store.me = me; persist(); ok(); }, 'main'));
         const body = tab ? el('div', 'adjust') : beings(); if (tab) body.append(...TABS[tab].map(row));
         clear(el('h2', '', T.look_t), store.me ? null : el('p', 'soft', T.look_d), tabs, body, acts);
@@ -415,7 +421,7 @@
   // The book, in its two editions, and the site. They open outside the game.
   function links() {
     const box = el('div', 'opts');
-    for (const [url, name, small] of [['https://www.amazon.com/dp/B0FQXXMVN5', T.book_en, 'Scientific Mindfulness, Amazon'], ['https://www.amazon.com/dp/B0FR9LVCL3', T.book_es, 'Mindfulness científica, Amazon'], ['https://www.vajrakula.com', 'vajrakula.com', T.site_s]]) {
+    for (const [url, name, small] of [['https://www.amazon.com/dp/B0FQXXMVN5', T.book_en, 'Scientific Mindfulness, Amazon'], ['https://www.amazon.com/dp/B0FR9LVCL3', T.book_es, 'Mindfulness científica, Amazon'], ['https://www.vajrakula.com', 'vajrakula.com', T.site_s], ['https://mindfulness.vajrakula.com/store/privacy.html', T.privacy, T.privacy_s]]) {
       const a = el('a', 'btn', name); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.append(el('small', '', small)); box.append(a);
     }
     return box;

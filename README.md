@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript, with no build step and no dependencies. Open `ap
 
     cd apps/web && python3 -m http.server 8000
 
-What it covers: the four weeks (breath, positions, body scan, poems, mindful eating, mindful walking), a free meditation of any length, each practice on its own, and the two group practices, the shared table and the dérive, with five companions. There are also guides to do both with real people. Each person makes their own character first: skin, hair, clothes, details, or one of 26 other beings from the Buddhist sutras, Thai and Tibetan folklore and fantasy.
+What it covers: the four weeks (breath, positions, body scan, poems, mindful eating, mindful walking), a free meditation of any length, each practice on its own, and the two group practices, the shared table and the dérive, with five companions. There are also guides to do both with real people. Each person makes their own character first: skin, hair, clothes, details, or one of 26 other beings from the Buddhist sutras, Thai and Tibetan folklore and fantasy. Each being comes in feminine, masculine and non-binary versions.
 
 - `js/gfx.js`: the renderer. 320 × 224 pixels, 64 colours on screen out of 512.
 - `js/art.js`: the people, the four places and the five streets, all drawn by code.

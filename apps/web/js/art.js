@@ -20,52 +20,56 @@ const ART = (() => {
 
   // What the player can choose. Colours are pairs from line 0, light and shade.
   const LOOKS = {
+    form: ['f', 'm', 'n'],
     skin: [C.light, [3, 13], C.tan, C.dark, [5, 1], [7, 11], [10, 11], [12, 13], [15, 5], [6, 1], [9, 10]],
     hair: ['short', 'long', 'curls', 'afro', 'bun', 'braids', 'mohawk', 'bald', 'veil'],
     tone: [6, 5, 13, 12, 8, 9, 10, 14, 7, 15],
     beard: [null, 'full', 'moustache'],
-    top: ['jumper', 'tee', 'stripes', 'coat', 'overalls', 'dress'],
+    top: ['jumper', 'tee', 'stripes', 'coat', 'overalls', 'dress', 'cocoon', 'puffer', 'blazer', 'cape', 'ruff', 'bow'],
     topc: [C.coral, C.gold, C.teal, C.wine, C.white, [8, 15], [7, 11], [6, 1]],
-    legs: ['trousers', 'shorts', 'skirt'],
+    legs: ['trousers', 'shorts', 'skirt', 'wide', 'balloon'],
     legc: [[6, 1, 11], [15, 5, 5], [11, 6, 10], [13, 4, 4], [9, 11, 11], [5, 1, 4]],
     shoe: [9, 6, 5, 14, 12, 10],
-    extra: [null, 'glasses', 'scarf', 'beanie', 'flower'],
+    sole: ['plain', 'chunky', 'boots'],
+    extra: [null, 'glasses', 'scarf', 'beanie', 'flower', 'visor', 'brim', 'pearls'],
   };
-  // Who the player can be. `is` holds the look each one starts with (skin, hair, tone, beard), and the player can change it.
+  const HAUTE = { top: 6, legs: 3, sole: 1, extra: 5 };             // where the runway pieces begin in each list
+  // Who the player can be. Each one comes in three forms: feminine, masculine and non-binary.
+  // `is` holds the skin and the hair colour each one starts with; `hair` and `beard` hold one start for each form. The player can change it all.
   // The rest are the parts drawn on top of a person. Groups: Buddhist sutras, Thailand, Tibet and the Himalaya, fantasy.
   const BEINGS = {
-    human: { group: 0, is: [0, 0, 1, 0] },
-    apsara: { group: 0, is: [2, 4, 0, 0], crown: 'tiara', ribbon: 14 },
-    gandharva: { group: 0, is: [6, 1, 0, 0], crown: 'garland', halo: 12 },
-    asura: { group: 0, is: [8, 6, 0, 0], faces: 1, arms: 1, tusks: 1 },
-    yaksha: { group: 0, is: [5, 7, 0, 0], crown: 'spire', tusks: 1, stare: 1 },
-    garuda: { group: 0, is: [7, 6, 9, 0], beak: 12, wings: [15, 8, 12] },
-    naga: { group: 0, is: [6, 7, 0, 0], hood: 1, tail: 'snake' },
-    kinnari: { group: 1, is: [1, 4, 0, 0], crown: 'spire', wings: [12, 13, 9], tail: 'bird' },
-    singha: { group: 1, is: [7, 7, 4, 0], mane: 1, ears: 'round', snout: [9, 5], tail: 'tuft' },
-    vanara: { group: 1, is: [10, 7, 5, 0], crown: 'tiara', ears: 'side', snout: [3, 5], tail: 'long' },
-    hatsadiling: { group: 1, is: [10, 7, 5, 0], ears: 'elephant', trunk: 1, wings: [15, 14, 12], crown: 'tiara' },
-    nariphon: { group: 1, is: [1, 1, 8, 0], stem: 1 },
-    phitakhon: { group: 1, is: [10, 7, 0, 0], mask: 1 },
-    snowlion: { group: 2, is: [10, 7, 6, 0], mane: 1, ears: 'round', snout: [9, 1], tail: 'tuft' },
-    windhorse: { group: 2, is: [10, 7, 4, 0], ears: 'tall', snout: [3, 5], long: 1, crest: 1, jewel: 1, tail: 'hair' },
-    druk: { group: 2, is: [6, 7, 3, 0], horns: 'back', snout: [10, 1], mane: 1, whiskers: 1, tail: 'snake' },
-    migo: { group: 2, is: [3, 7, 5, 0], fur: 1 },
-    tsen: { group: 2, is: [8, 7, 0, 0], helmet: 1, stare: 1 },
-    skeleton: { group: 2, is: [10, 7, 0, 0], skull: 1, crown: 'points' },
-    stag: { group: 2, is: [3, 7, 1, 0], ears: 'leaf', horns: 'antlers', snout: [13, 1] },
-    elf: { group: 3, is: [0, 1, 3, 0], ears: 'point' },
-    dwarf: { group: 3, is: [1, 5, 4, 1], small: 2 },
-    halfling: { group: 3, is: [1, 2, 1, 0], small: 3, ears: 'tip' },
-    gnome: { group: 3, is: [0, 0, 5, 1], small: 4, crown: 'cone' },
-    orc: { group: 3, is: [5, 6, 0, 0], ears: 'tip', tusks: 1 },
-    goblin: { group: 3, is: [5, 7, 0, 0], small: 3, ears: 'point', stare: 1 },
-    faun: { group: 3, is: [2, 2, 1, 0], ears: 'leaf', horns: 'short', tail: 'stub' },
+    human: { group: 0, is: [0, 1], hair: [1, 0, 0], beard: [0, 1, 0] },
+    apsara: { group: 0, is: [2, 0], hair: [4, 0, 1], crown: 'tiara', ribbon: 14 },
+    gandharva: { group: 0, is: [6, 0], hair: [1, 0, 2], beard: [0, 2, 0], crown: 'garland', halo: 12 },
+    asura: { group: 0, is: [8, 0], hair: [5, 7, 6], beard: [0, 1, 0], faces: 1, arms: 1, tusks: 1 },
+    yaksha: { group: 0, is: [5, 0], hair: [1, 7, 0], beard: [0, 2, 0], crown: 'spire', tusks: 1, stare: 1 },
+    garuda: { group: 0, is: [7, 9], hair: [1, 6, 7], beak: 12, wings: [15, 8, 12] },
+    naga: { group: 0, is: [6, 0], hair: [1, 7, 5], beard: [0, 2, 0], hood: 1, tail: 'snake' },
+    kinnari: { group: 1, is: [1, 0], hair: [4, 0, 1], crown: 'spire', wings: [12, 13, 9], tail: 'bird' },
+    singha: { group: 1, is: [7, 4], hair: [7, 7, 7], mane: 1, ears: 'round', snout: [9, 5], tail: 'tuft' },
+    vanara: { group: 1, is: [10, 5], hair: [1, 7, 0], beard: [0, 1, 0], crown: 'tiara', ears: 'side', snout: [3, 5], tail: 'long' },
+    hatsadiling: { group: 1, is: [10, 5], hair: [5, 7, 4], ears: 'elephant', trunk: 1, wings: [15, 14, 12], crown: 'tiara' },
+    nariphon: { group: 1, is: [1, 8], hair: [1, 0, 2], stem: 1 },
+    phitakhon: { group: 1, is: [10, 0], hair: [1, 7, 5], mask: 1 },
+    snowlion: { group: 2, is: [10, 6], hair: [7, 7, 7], mane: 1, ears: 'round', snout: [9, 1], tail: 'tuft' },
+    windhorse: { group: 2, is: [10, 4], hair: [5, 7, 1], ears: 'tall', snout: [3, 5], long: 1, crest: 1, jewel: 1, tail: 'hair' },
+    druk: { group: 2, is: [6, 3], hair: [1, 7, 7], beard: [0, 1, 0], horns: 'back', snout: [10, 1], mane: 1, whiskers: 1, tail: 'snake' },
+    migo: { group: 2, is: [3, 5], hair: [5, 7, 4], fur: 1 },
+    tsen: { group: 2, is: [8, 0], hair: [5, 7, 1], beard: [0, 1, 0], helmet: 1, stare: 1 },
+    skeleton: { group: 2, is: [10, 0], hair: [1, 7, 5], skull: 1, crown: 'points' },
+    stag: { group: 2, is: [3, 1], hair: [1, 7, 5], beard: [0, 1, 0], ears: 'leaf', horns: 'antlers', snout: [13, 1] },
+    elf: { group: 3, is: [0, 3], hair: [5, 1, 0], ears: 'point' },
+    dwarf: { group: 3, is: [1, 4], hair: [5, 0, 5], beard: [0, 1, 1], small: 2 },
+    halfling: { group: 3, is: [1, 1], hair: [4, 0, 2], small: 3, ears: 'tip' },
+    gnome: { group: 3, is: [0, 5], hair: [5, 0, 1], beard: [0, 1, 2], small: 4, crown: 'cone' },
+    orc: { group: 3, is: [5, 0], hair: [5, 7, 6], beard: [0, 1, 0], ears: 'tip', tusks: 1 },
+    goblin: { group: 3, is: [5, 0], hair: [4, 7, 6], small: 3, ears: 'point', stare: 1 },
+    faun: { group: 3, is: [2, 1], hair: [1, 0, 2], beard: [0, 1, 0], ears: 'leaf', horns: 'short', tail: 'stub' },
   };
   const person = me => {
     const L = k => LOOKS[k][me[k]], top = L('top'), legs = top === 'dress' ? [...L('topc'), L('topc')[1]] : L('legc'), extra = L('extra');
-    return { skin: L('skin'), hair: L('tone'), style: L('hair'), beard: L('beard'), cut: top, top: L('topc'), legs, low: top === 'dress' ? 'skirt' : L('legs'), shoe: L('shoe'),
-      long: top === 'coat' || top === 'dress' ? 1 : 0, scarf: extra === 'scarf' ? me.topc === 0 ? 10 : 14 : 0, extra, kin: BEINGS[me.kin] };
+    return { skin: L('skin'), hair: L('tone'), style: L('hair'), beard: L('beard'), cut: top, top: L('topc'), legs, low: top === 'dress' ? 'skirt' : L('legs'), shoe: L('shoe'), sole: L('sole'),
+      long: top === 'coat' || top === 'dress' ? 1 : 0, scarf: extra === 'scarf' ? me.topc === 0 ? 10 : 14 : 0, extra, kin: BEINGS[me.kin], form: L('form') };
   };
   const NONE = {}, tri = (s, a, b, c, col) => poly(s, [a, b, c], col);
 
@@ -77,7 +81,7 @@ const ART = (() => {
       if (k.halo) { E(16, 9, 12, 12, k.halo); E(16, 9, 10.5, 10.5, 0); }
       if (k.ribbon) for (let i = 0; i < 26; i++) { const y = i * 1.3; R(6 - Math.sin(i / 25 * Math.PI) * 5 + (i > 18 ? (i - 18) * .4 : 0), y, 2, 3, i % 7 < 5 ? k.ribbon : 15); }
       if (k.hood) { E(12, 7, 9.5, 12, k0); E(10, 8, 6, 9, k1); for (const [x, y] of [[4, 0], [10, -6], [18, -6]]) { E(x, y, 3.4, 3, k0); pset(s, x + 1, y + h, 1); } }
-      if (k.mane) { E(12, 10, 9, 10, p.hair); for (const [x, y] of [[4, 4], [3, 10], [5, 17], [10, 20]]) E(x, y, 3, 3, p.hair); }
+      if (k.mane) { const f = p.form === 'f' ? 2 : 0; E(12, 10, 9 - f, 10 - f, p.hair); for (const [x, y] of [[4, 4], [3, 10], [5, 17], [10, 20]]) E(x + f, y - f / 2, 3, 3, p.hair); }
       if (k.arms) { L(15, 21, 7, 15, 1.5, p.top[1]); L(7, 15, 9, 8, 1.5, k1); }
       if (k.tail === 'snake') { L(12, 32, 6, 37, 2, k0); L(6, 37, 2, 34, 1.5, k0); L(2, 34, 3, 29, 1, k1); }
       if (k.tail === 'tuft') { L(12, 32, 5, 33, 1, k0); L(5, 33, 3, 27, 1, k0); E(3, 24, 3, 4, p.hair); }
@@ -128,7 +132,7 @@ const ART = (() => {
       if (k.ribbon) { E(0, 22, 27, 25, k.ribbon); E(0, 23, 24, 22.5, 0); both(d => { L(d * 26, 24, d * 30, 40, 1.5, k.ribbon); L(d * 30, 40, d * 25, 52, 1.5, 15); }); }
       if (k.wings) { const [a, b, c] = k.wings; both(d => { P([[d * 8, 32], [d * 22, 14], [d * 35, 16], [d * 34, 40], [d * 26, 54], [d * 12, 50]], a); P([[d * 12, 36], [d * 24, 26], [d * 33, 30], [d * 27, 50], [d * 14, 48]], b); L(d * 9, 31, d * 23, 14, 1, c); L(d * 23, 14, d * 34, 16, 1, c); for (const q of [0, 1, 2]) L(d * (20 + q * 5), 28 + q, d * (18 + q * 4), 48 - q * 2, .5, c); }); }
       if (k.hood) { P([[-9, 32], [-20, 14], [-12, -2], [12, -2], [20, 14], [9, 32]], k0); P([[-7, 32], [-15, 14], [-9, 3], [9, 3], [15, 14], [7, 32]], k1); for (const [x, y] of [[-19, 9], [-13, -1], [0, -6], [13, -1], [19, 9]]) { E(x, y, 4.6, 4, k0); R(x - 2, y, 1, 1, 1); R(x + 2, y, 1, 1, 1); R(x, y + 3, 1, 3, 15); } }
-      if (k.mane) { E(0, 17, 15, 14, p.hair); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; E(Math.cos(a) * 14, 17 + Math.sin(a) * 13, 4, 4, p.hair); } }
+      if (k.mane) { const q = { f: 11, m: 15 }[p.form] ?? 13; E(0, 17, q + 1, q, p.hair); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; E(Math.cos(a) * q, 17 + Math.sin(a) * (q - 1), 4, 4, p.hair); } }
       if (k.fur) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; E(Math.cos(a) * 11, 16 + Math.sin(a) * 11, 3.6, 3.6, p.hair); }
       if (k.arms) both(d => { L(d * 9, 34, d * 25, 30, 2, p.top[1]); L(d * 25, 30, d * 24, 17, 2, k1); R(d * 24 - 2, 14, 5, 4, k0); });
       if (k.tail === 'snake') { limb(s, m + 20, 60, m + 32, 56, 2.5, k0); limb(s, m + 32, 56, m + 31, 46, 2, k0); limb(s, m + 31, 46, m + 26, 43, 1, k1); }
@@ -188,14 +192,16 @@ const ART = (() => {
       const th = Math.sin(t) * .5 * move, bend = Math.max(0, Math.cos(t)) * .75 * move;
       const kx = hx + Math.sin(th) * len, ky = hy + Math.cos(th) * len;
       const fx = kx + Math.sin(th - bend) * len, fy = Math.min(48, ky + Math.cos(th - bend) * len);
-      const bare = p.low === 'shorts' || p.low === 'skirt';
-      limb(s, hx, hy, kx, ky, 2.5, c); limb(s, kx, ky, fx, fy, bare ? 1.5 : 2, bare ? p.skin[c === p.legs[0] ? 0 : 1] : c);
-      rect(s, fx - 2, fy, 6, 3, p.shoe);
+      const bare = p.low === 'shorts' || p.low === 'skirt' || p.low === 'balloon', wide = p.low === 'wide' ? 2 : 0;
+      limb(s, hx, hy, kx, ky, 2.5 + wide / 2, c); limb(s, kx, ky, fx, fy - wide / 2, (bare ? 1.5 : 2) + wide, bare ? p.skin[c === p.legs[0] ? 0 : 1] : c);
+      if (p.sole === 'boots') limb(s, kx, ky, fx, fy, 2, p.shoe);
+      if (p.sole === 'chunky') { rect(s, fx - 4, fy - 1, 9, 4, p.shoe); rect(s, fx - 4, fy + 2, 10, 2, p.shoe === 9 ? 10 : 9); } else rect(s, fx - 2, fy, 6, 3, p.shoe);
     };
+    const big = p.cut === 'cocoon' || p.cut === 'puffer';
     const arm = (t, c) => {
       const q = Math.sin(t) * .55 * move, ex = hx + Math.sin(q) * 6, ey = 21 + bob + Math.cos(q) * 6;
       const wx = ex + Math.sin(q + .35) * 5, wy = ey + Math.cos(q + .35) * 5;
-      limb(s, hx, 21 + bob, ex, ey, 1.5, c); limb(s, ex, ey, wx, wy, 1.5, p.cut === 'tee' ? p.skin[c === p.top[0] ? 0 : 1] : c);
+      const q0 = big ? 2.6 : 1.5; limb(s, hx, 21 + bob, ex, ey, q0, c); limb(s, ex, ey, wx, wy, q0, p.cut === 'tee' ? p.skin[c === p.top[0] ? 0 : 1] : c);
       rect(s, wx - 1, wy, 3, 3, p.skin[0]);
     };
     sideParts(s, p, bob, true);
@@ -203,10 +209,17 @@ const ART = (() => {
     const base = p.long ? 38 - (small > 2 ? 2 : 0) : 33;
     poly(s, [[12, 18 + bob], [20, 18 + bob], [21 + (p.long ? 1 : 0), base + bob], [11 - (p.long ? 1 : 0), base + bob]], p.top[0]);
     for (let y = 19; y < base; y++) { pset(s, 12, y + bob, p.top[1]); pset(s, 13, y + bob, p.top[1]); }
+    if (p.form === 'm') rect(s, 11, 19 + bob, 11, 5, p.top[0]);      // broad shoulders
+    if (p.form === 'f') { rect(s, 20, 21 + bob, 2, 4, p.top[0]); for (const x of [11, 20, 21]) rect(s, x, 27 + bob, 1, 3, 0); }      // chest and waist
     rect(s, 12, base - 1 + bob, 9, 1, p.top[1]);
     if (p.cut === 'stripes') for (let y = 21; y < base; y += 4) over(s, 11, y + bob, 12, 2, p.top, p.top[0] === 9 ? 10 : 9);
     if (p.cut === 'overalls') { rect(s, 13, 25 + bob, 8, 9, p.legs[0]); rect(s, 18, 18 + bob, 2, 7, p.legs[0]); pset(s, 18, 25 + bob, 12); }
     if (p.cut === 'coat') { rect(s, 20, 19 + bob, 1, 8, 9); pset(s, 19, 30 + bob, 12); pset(s, 19, 34 + bob, 12); }
+    if (p.cut === 'cocoon') { ellipse(s, 16, 28 + bob, 9, 10, p.top[0]); over(s, 6, 19 + bob, 5, 19, [p.top[0]], p.top[1]); }
+    if (p.cut === 'puffer') { ellipse(s, 16, 26 + bob, 8.5, 8.5, p.top[0]); for (let y = 21; y < 35; y += 4) over(s, 6, y + bob, 20, 1, p.top, p.top[1]); }
+    if (p.cut === 'blazer') { poly(s, [[8, 17 + bob], [24, 17 + bob], [19, 27 + bob], [22, 36 + bob], [10, 36 + bob], [13, 27 + bob]], p.top[0]); over(s, 8, 18 + bob, 5, 18, [p.top[0]], p.top[1]); pset(s, 18, 28 + bob, 12); }
+    if (p.cut === 'bow') { poly(s, [[12, 24 + bob], [3, 17 + bob], [2, 30 + bob]], p.top[0]); poly(s, [[12, 25 + bob], [5, 42 + bob], [10, 40 + bob]], p.top[1]); rect(s, 10, 23 + bob, 4, 4, p.top[1]); }
+    if (p.low === 'balloon') { ellipse(s, 16.5, 37 + bob, 9.5, 6.5, p.legs[0]); for (const x of [10, 15, 20]) over(s, x, 34 + bob, 1, 9, [p.legs[0]], p.legs[1]); }
     if (p.low === 'skirt') { const x = move ? Math.round(Math.abs(Math.sin(a)) * 2) : 0; poly(s, [[12, 30 + bob], [21, 30 + bob], [24 + x, Math.min(46, 42 + bob)], [9 - x, Math.min(46, 42 + bob)]], p.legs[0]); over(s, 7, 31 + bob, 7, 12, [p.legs[0]], p.legs[1]); }
     rect(s, 14, 15 + bob, 5, 4, p.skin[1]);
     // head
@@ -231,11 +244,21 @@ const ART = (() => {
     if (p.beard === 'full') { rect(s, 16, 13 + y, 6, 4, h); rect(s, 18, 13 + y, 3, 1, p.skin[1]); }
     if (p.beard === 'moustache') rect(s, 19, 12 + y, 4, 2, h);
     sideParts(s, p, bob, false);
+    if (!p.kin?.skull && !p.kin?.mask) {
+      if (p.form === 'f') { pset(s, 21, 8 + y, C.ink); pset(s, 22, 7 + y, C.ink); if (!p.beard && !p.kin?.beak && !p.kin?.trunk) rect(s, 20, 14 + y, 2, 1, 15); }
+      if (p.form === 'm') rect(s, 19, 7 + y, 3, 1, C.ink);
+    }
     if (p.extra === 'glasses') { rect(s, 14, 9 + y, 5, 1, C.ink); rect(s, 18, 8 + y, 5, 4, C.ink); rect(s, 19, 9 + y, 3, 2, 9); }
     if (p.extra === 'beanie') { rect(s, 12, 1 + y, 9, 4, 12); rect(s, 13, y, 7, 1, 12); rect(s, 11, 4 + y, 12, 3, 13); }
     if (p.extra === 'flower') { ellipse(s, 14, 6 + y, 2.6, 2.6, 14); rect(s, 13, 5 + y, 2, 2, 12); }
+    if (p.extra === 'visor') { rect(s, 15, 8 + y, 9, 4, C.ink); rect(s, 18, 9 + y, 5, 1, 10); }
+    if (p.extra === 'brim') { rect(s, 12, y - 3, 10, 6, C.black); rect(s, 12, 2 + y, 10, 1, 12); ellipse(s, 16, 4 + y, 14, 1.6, C.black); }
+    if (p.extra === 'pearls') for (let x = 13; x < 21; x += 2) rect(s, x, 17 + y + (x > 15 ? 1 : 0), 1, 2, 9);
+    if (big) { rect(s, 12, 14 + y, 10, 5, p.top[0]); rect(s, 12, 14 + y, 3, 5, p.top[1]); }
+    if (p.cut === 'ruff') for (const [q, c] of [[0, 9], [1, p.top[0]]]) for (let x = 10; x < 25; x += 4) ellipse(s, x + q * 2, 17 + y + q * 3, 2.6, 2, c);
     if (p.scarf) { rect(s, 13, 17 + y, 8, 3, p.scarf); rect(s, 11, 19 + y, 3, 8, p.scarf); }
     arm(a + Math.PI, p.top[1]);
+    if (p.cut === 'cape') { poly(s, [[13, 16 + bob], [21, 16 + bob], [28, 40 + bob], [4, 40 + bob]], p.top[0]); for (const [x0, x1] of [[14, 8], [16, 14], [18, 21]]) limb(s, x0, 22 + bob, x1, 39 + bob, .5, p.top[1]); rect(s, 12, 15 + bob, 9, 3, p.top[1]); }
     return outline(s, C.ink);
   }
   const FRAMES = 12;
@@ -247,12 +270,13 @@ const ART = (() => {
   // Front view, eyes closed. b 0..3 is how full the lungs are.
   // pose: cushion, pigeon (on a chair, one shin across), squat (hips on a rolled mat), seiza, table (hidden from the waist down)
   function sitter(p, b, open, pose = 'cushion') {
-    const s = surface(72, 88, 16), m = 36, up = b > 1 ? 1 : 0, [l0, l1] = p.legs, [c0, c1] = p.top, [k0, k1] = p.skin, bare = p.low === 'shorts' || p.low === 'skirt';
+    const s = surface(72, 88, 16), m = 36, up = b > 1 ? 1 : 0, [l0, l1] = p.legs, [c0, c1] = p.top, [k0, k1] = p.skin, bare = p.low === 'shorts' || p.low === 'skirt' || p.low === 'balloon', wide = p.low === 'wide' ? 2 : 0;
+    const big = p.cut === 'cocoon' || p.cut === 'puffer' ? 2 : p.cut === 'blazer' ? .6 : 0;
     frontParts(s, p, m, up, true, open);
     if (pose === 'cushion') {
       ellipse(s, m, 64, 25, 6, 15); ellipse(s, m, 62, 25, 5, 14); rect(s, m - 20, 61, 40, 1, 12);
-      ellipse(s, m, 56, 27, 6.5, l0);                              // crossed legs
-      limb(s, m - 22, 56, m + 6, 60, 3, bare ? k0 : l0); limb(s, m + 22, 56, m - 6, 60, 3, bare ? k1 : p.legs[2] ?? 11);
+      ellipse(s, m, 56 - wide / 2, 27, 6.5 + wide, l0);                              // crossed legs
+      limb(s, m - 22, 56, m + 6, 60, 3 + wide / 2, bare ? k0 : l0); limb(s, m + 22, 56, m - 6, 60, 3 + wide / 2, bare ? k1 : p.legs[2] ?? 11);
       rect(s, m + 5, 59, 8, 4, k1); rect(s, m - 13, 59, 8, 4, k0);
     } else if (pose === 'pigeon') {
       rect(s, m - 16, 24, 3, 60, 42); rect(s, m + 14, 24, 3, 60, 42); rect(s, m - 16, 26, 32, 4, 41); rect(s, m - 16, 38, 32, 3, 41);
@@ -260,33 +284,40 @@ const ART = (() => {
     } else if (pose === 'squat') {
       ellipse(s, m, 63, 17, 5, 15); ellipse(s, m - 1, 62, 16, 4, 14); rect(s, m + 13, 60, 1, 5, 12);
     } else if (pose === 'seiza') { ellipse(s, m, 65, 27, 5, 15); ellipse(s, m, 64, 27, 4.4, 14); }
-    const w = 11 + b * .7, y0 = 29 - up;
-    poly(s, [[m - w, y0 + 2], [m - w + 4, y0], [m + w - 4, y0], [m + w, y0 + 2], [m + 9 + b * .4, 55], [m - 9 - b * .4, 55]], c0);
-    for (let y = y0 + 4; y < 55; y++) dither(s, m + 5, y, 5, 1, c1);
+    const w = ({ f: 9.4, m: 13 }[p.form] ?? 11) + b * .7, y0 = 29 - up, hip = 9 + b * .4, waist = p.form === 'f' ? 6.6 + b * .4 : (w + hip) / 2;
+    poly(s, [[m - w, y0 + 2], [m - w + 4, y0], [m + w - 4, y0], [m + w, y0 + 2], [m + waist, 45], [m + hip, 55], [m - hip, 55], [m - waist, 45]], c0);
+    for (let y = y0 + 4; y < 55; y++) dither(s, m + (p.form === 'f' ? 3 : 5), y, p.form === 'f' ? 4 : 5, 1, c1);
+    if (p.form === 'f') for (const x of [-6, 2]) rect(s, m + x, 39 - up, 5, 1, c1);
     if (p.cut === 'stripes') for (let y = y0 + 5; y < 54; y += 6) over(s, m - 14, y, 29, 3, p.top, c0 === 9 ? 10 : 9);
     if (p.cut === 'overalls') { rect(s, m - 7, 41, 15, 15, l0); rect(s, m - 7, y0 + 1, 3, 41 - y0, l0); rect(s, m + 5, y0 + 1, 3, 41 - y0, l0); rect(s, m - 3, 45, 7, 5, l1); pset(s, m - 6, 42, 12); pset(s, m + 6, 42, 12); }
     if (p.cut === 'coat') { poly(s, [[m - 4, y0], [m + 5, y0], [m + 1, 42]], 9); rect(s, m, 42, 1, 13, c1); for (const y of [44, 50]) pset(s, m + 3, y, 12); }
     if (p.cut === 'dress') rect(s, m - 9, 47, 19, 2, c1);
+    if (p.cut === 'cocoon') { ellipse(s, m, 45, w + 6, 14, c0); for (let y = 32; y < 58; y++) over(s, m + 8, y, 12, 1, [c0], y % 2 ? c1 : c0); rect(s, m, 34, 1, 24, c1); }
+    if (p.cut === 'puffer') { ellipse(s, m, 43, w + 5, 14, c0); for (let y = 35; y < 57; y += 6) over(s, m - 20, y, 41, 1, p.top, c1); rect(s, m, 32, 1, 25, 12); }
+    if (p.cut === 'blazer') { poly(s, [[m - w - 7, y0 - 1], [m + w + 7, y0 - 1], [m + 8, 46], [m + 12, 57], [m - 12, 57], [m - 8, 46]], c0); poly(s, [[m - 5, y0 - 1], [m + 6, y0 - 1], [m, 45]], 9); for (const k of [-1, 1]) poly(s, [[m + k * 5, y0 - 1], [m + k * 12, y0 + 5], [m, 46]], c1); rect(s, m, 47, 2, 2, 12); }
+    if (p.low === 'balloon' && pose !== 'table') { ellipse(s, m, 57, 24, 8, l0); for (const x of [-15, -8, 0, 8, 15]) limb(s, m + x * .7, 53, m + x, 63, .5, l1); }
+    const foot = (x, y) => { rect(s, x, y, 10, 4, p.shoe); if (p.sole === 'chunky') { rect(s, x - 2, y - 1, 14, 4, p.shoe); rect(s, x - 2, y + 2, 14, 3, p.shoe === 9 ? 10 : 9); } };
     // arm from the shoulder through the elbow to the hand; k is -1 on the left of the screen
-    const arm = (k, ex, ey, hx, hy) => { const c = k < 0 ? c0 : c1; limb(s, m + k * (w - 1), y0 + 4, m + ex, ey, 2.5, c); limb(s, m + ex, ey, m + hx, hy, 2, p.cut === 'tee' ? k < 0 ? k0 : k1 : c); rect(s, m + hx - 3, hy, 6, 4, k < 0 ? k0 : k1); };
+    const arm = (k, ex, ey, hx, hy) => { const c = k < 0 ? c0 : c1; limb(s, m + k * (w - 1 + big), y0 + 4, m + ex, ey, 2.5 + big, c); limb(s, m + ex, ey, m + hx, hy, 2 + big, p.cut === 'tee' ? k < 0 ? k0 : k1 : c); rect(s, m + hx - 3, hy, 6, 4, k < 0 ? k0 : k1); };
     if (pose === 'pigeon') {
-      limb(s, m + 7, 58, m + 9, 63, 4, l1); limb(s, m + 9, 63, m + 9, 79, 3, bare ? k1 : l1); rect(s, m + 5, 80, 9, 4, p.shoe);
+      limb(s, m + 7, 58, m + 9, 63, 4, l1); limb(s, m + 9, 63, m + 9, 79, 3 + wide, p.sole === 'boots' ? p.shoe : bare ? k1 : l1); foot(m + 5, 80);
       limb(s, m - 5, 57, m - 21, 61, 4, l0); limb(s, m - 21, 63, m + 1, 62, 3, bare ? k0 : l0); rect(s, m + 2, 59, 8, 5, k0);
       arm(-1, -19, 45, -18, 55); arm(1, 16, 46, 5, 55);
     } else if (pose === 'squat') {
-      for (const k of [-1, 1]) { const c = k < 0 ? l0 : l1; limb(s, m + k * 6, 56, m + k * 20, 44, 3.5, c); limb(s, m + k * 20, 44, m + k * 17, 64, 3, bare ? k < 0 ? k0 : k1 : c); rect(s, m + k * 17 - 5, 65, 10, 4, p.shoe); }
+      for (const k of [-1, 1]) { const c = k < 0 ? l0 : l1; limb(s, m + k * 6, 56, m + k * 20, 44, 3.5, c); limb(s, m + k * 20, 44, m + k * 17, 64, 3 + wide / 2, p.sole === 'boots' ? p.shoe : bare ? k < 0 ? k0 : k1 : c); foot(m + k * 17 - 5, 65); }
       arm(-1, -11, 46, -6, 61); arm(1, 11, 46, 6, 61);
     } else if (pose === 'seiza') {
       for (const k of [-1, 1]) { const c = k < 0 ? l0 : l1; limb(s, m + k * 7, 54, m + k * 8, 60, 6, c); ellipse(s, m + k * 8, 61, 7, 5, c); }
       rect(s, m, 54, 1, 11, l1); arm(-1, -16, 44, -8, 52); arm(1, 16, 44, 8, 52);
     } else if (pose === 'table') { arm(-1, -19, 44, -9, 51); arm(1, 19, 44, 9, 51); }
     else { arm(-1, -18, 45, -18, 52); arm(1, 18, 45, 18, 52); }
+    if (p.cut === 'cape') { poly(s, [[m - 8, y0 - 1], [m + 8, y0 - 1], [m + 29, 58], [m - 29, 58]], c0); for (const [x0, x1] of [[-5, -20], [-3, -9], [3, 9], [5, 20]]) limb(s, m + x0, y0 + 4, m + x1, 57, .7, c1); poly(s, [[m, y0 + 8], [m + 4, 58], [m - 4, 58]], l0); }
     // head
     if (p.style === 'long') { ellipse(s, m, 15 - up, 11.5, 11, p.hair); rect(s, m - 11, 15 - up, 23, 22, p.hair); over(s, m - 5, 30, 11, 8, [p.hair], c0); }
     rect(s, m - 3, 25 - up, 6, 6, k1);
     if (p.style === 'veil') { ellipse(s, m, 17 - up, 12.5, 13, p.hair); poly(s, [[m - 12, 18], [m + 12, 18], [m + 14, 33], [m - 14, 33]], p.hair); rect(s, m - 12, 31, 25, 2, 11); }
     if (p.style === 'bun') ellipse(s, m, 2 - up, 4.5, 3.6, p.hair);
-    ellipse(s, m, 17 - up, 8.5, 9.5, k0);
+    ellipse(s, m, 17 - up, 8.5, 9.5, k0); if (p.form === 'm') rect(s, m - 7, 20 - up, 15, 5, k0);      // a square jaw
     if (p.style !== 'veil') { rect(s, m - 10, 16 - up, 2, 4, k0); rect(s, m + 8, 16 - up, 2, 4, k1); }
     if (p.style === 'afro') { ellipse(s, m, 10 - up, 14, 10, p.hair); ellipse(s, m, 18 - up, 8, 8, k0); }
     if (p.style === 'curls') { for (const [x, y, q] of [[-8, 9, 5], [-4, 5, 5], [2, 4, 5], [7, 8, 5], [-10, 15, 3.5], [10, 15, 3.5]]) ellipse(s, m + x, y - up, q, q, p.hair); ellipse(s, m, 18 - up, 8, 8, k0); }
@@ -303,9 +334,20 @@ const ART = (() => {
     rect(s, m - 2, 23 - up, 5, 1, k1);
     if (p.beard === 'moustache') { rect(s, m - 4, 21 - up, 9, 2, p.hair); }
     frontParts(s, p, m, up, false, open);
+    if (!p.kin?.skull && !p.kin?.mask) {
+      const dark = k0 === 5 || k0 === 6 ? 9 : C.ink;
+      if (p.form === 'f') { for (const k of [-1, 1]) { pset(s, m + k * 6, 17 - up, dark); pset(s, m + k * 7, 16 - up, dark); } if (!p.beard && !p.kin?.beak && !p.kin?.trunk && !p.kin?.snout) { rect(s, m - 2, 23 - up, 5, 1, k0 === 15 ? 14 : 15); rect(s, m - 1, 24 - up, 3, 1, k0 === 15 ? 14 : 15); } }
+      if (p.form === 'm') for (const x of [m - 6, m + 3]) rect(s, x, 14 - up, 4, 1, dark);
+    }
     if (p.extra === 'glasses') { for (const x of [m - 8, m + 1]) { rect(s, x, 14 - up, 7, 1, C.ink); rect(s, x, 20 - up, 7, 1, C.ink); rect(s, x, 14 - up, 1, 7, C.ink); rect(s, x + 6, 14 - up, 1, 7, C.ink); } rect(s, m - 1, 16 - up, 2, 1, C.ink); }
     if (p.extra === 'beanie') { ellipse(s, m, 8 - up, 10.4, 7, 12); rect(s, m - 10, 9 - up, 21, 4, 13); for (let x = m - 9; x < m + 11; x += 3) rect(s, x, 9 - up, 1, 4, 4); }
     if (p.extra === 'flower') { ellipse(s, m - 8, 8 - up, 4.2, 4.2, 14); ellipse(s, m - 8, 8 - up, 1.6, 1.6, 12); }
+    if (p.extra === 'visor') { rect(s, m - 10, 14 - up, 21, 6, C.ink); rect(s, m - 8, 15 - up, 17, 2, 11); rect(s, m - 7, 15 - up, 6, 1, 10); }
+    if (p.extra === 'brim') { ellipse(s, m, 3 - up, 10, 8, C.black); rect(s, m - 10, 5 - up, 21, 3, 12); ellipse(s, m, 9 - up, 25, 3, C.black); }
+    if (p.extra === 'pearls') for (let i = -4; i < 5; i++) { ellipse(s, m + i * 2.2, 33 - Math.abs(i) * .9, 1, 1, 9); if (i % 2) pset(s, m + i * 2.2, 37 - Math.abs(i), 9); }
+    if (big >= 2) { poly(s, [[m - 11, 24], [m + 11, 24], [m + 14, 40], [m - 14, 40]], c0); rect(s, m - 11, 24, 23, 1, c1); if (p.cut === 'puffer') rect(s, m - 12, 29, 25, 1, c1); }
+    if (p.cut === 'ruff') for (const [y, q, c] of [[32, 17, c0], [28, 14, 9]]) for (let i = -3; i < 4; i++) { ellipse(s, m + i * q / 3, y - Math.abs(i) * .6, 3.4, 3, c); rect(s, m + i * q / 3, y - Math.abs(i) * .6, 1, 3, c === 9 ? 10 : c1); }
+    if (p.cut === 'bow') { for (const k of [-1, 1]) { poly(s, [[m, 35], [m + k * 19, 26], [m + k * 19, 45]], c0); poly(s, [[m + k * 3, 35], [m + k * 15, 31], [m + k * 15, 39]], c1); poly(s, [[m, 36], [m + k * 12, 56], [m + k * 5, 57]], c0); } rect(s, m - 3, 32, 7, 7, 12); }
     if (p.scarf) { rect(s, m - 6, 27, 13, 4, p.scarf); rect(s, m + 3, 30, 4, 11, p.scarf); }
     return outline(s, C.ink);
   }
@@ -735,5 +777,5 @@ const ART = (() => {
       if ((food === 0 || food === 4) && left) for (let i = 0; i < 20; i++) if ((i + (still ? 0 : t * 6) | 0) % 5) for (const q of [-4, 4]) pset(S, 160 + q + Math.sin(i * .4 + (still ? 0 : t * 1.6) + q) * (1 + i * .12), 170 - i, 44);
     }
   }
-  return { paint, paintRoom, drawRoom, drawCity, CAST, FOUND_IN, drawPatio, drawTable, LOOKS, BEINGS, dress, portrait, css, drawLook, STREETS: Object.keys(CITY).filter(k => FOUND_IN[k]), walkers, sitters };
+  return { paint, paintRoom, drawRoom, drawCity, CAST, FOUND_IN, drawPatio, drawTable, LOOKS, HAUTE, BEINGS, dress, portrait, css, drawLook, STREETS: Object.keys(CITY).filter(k => FOUND_IN[k]), walkers, sitters };
 })();

@@ -23,7 +23,7 @@ const SCENES = [
   { name: '4-table', menu: [3, 0], until: 'guide', wait: 400 },
   { name: '5-walk', menu: [3, 1], until: 'city', wait: 2500 },
   { name: '6-journal', menu: [5] },
-  { name: '7-character', menu: [6], being: 6 },
+  { name: '7-character', menu: [6], being: 6, form: 0 },
 ];
 
 async function shoot(browser, lang, size) {
@@ -46,7 +46,7 @@ async function shoot(browser, lang, size) {
       if (!on) (p.querySelector('.opts .btn.main') || p.querySelector('.opts .btn'))?.click();
       return until === 'city' ? p.querySelector('p.big.mid') : until === 'guide' ? on && p.querySelector('p.lead')?.textContent : on;
     }, s.until, { polling: 300, timeout: 40000 });
-    if (s.being) { await page.locator('.being').nth(s.being).click(); await page.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); }); await page.waitForTimeout(400); }
+    if (s.being) { await page.locator('.three .btn').nth(s.form).click(); await page.locator('.being').nth(s.being).click(); await page.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); }); await page.waitForTimeout(400); }
     await page.waitForTimeout(s.wait || 0);
     await page.screenshot({ path: join(dir, s.name + '.png') });
     await page.context().close();

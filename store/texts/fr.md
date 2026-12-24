@@ -21,7 +21,7 @@ LES QUATRE SEMAINES
 • Semaine 4, le parc : marcher pas à pas, et la dérive, une marche sans destination.
 
 QUAND VOUS VOULEZ
-• Créez votre personnage : peau, coiffure, habits et détails. Ou soyez un autre être : un naga, une kinnari, un lion des neiges, un elfe.
+• Créez votre personnage : peau, coiffure, habits et détails. Ou soyez un autre être : un naga, une kinnari, un lion des neiges, un elfe. Tous en version féminine, masculine et non binaire, avec une garde-robe haute couture.
 • Méditation libre : choisissez votre durée. Pas d’horloge à l’écran, seulement un ciel qui change lentement, et des cloches à la fin.
 • Chaque pratique séparément, en dehors des semaines.
 • Changez les minutes, les respirations et les pas avant chaque pratique.
@@ -33,3 +33,5 @@ Il est gardé sur votre téléphone. Sans compte, sans publicité, sans suivi. E
 En anglais, espagnol, portugais, français, grec et hindi. Fonctionne hors connexion.
 
 Cette application sert à apprendre et à pratiquer. Elle ne remplace pas un suivi médical ou psychologique. Si une respiration ou une position vous gêne, arrêtez.
+
+Cette application n’est pas un dispositif médical et ne permet pas de diagnostiquer, traiter, guérir ou prévenir une affection médicale. Pour un avis médical, un diagnostic ou un traitement, consultez un professionnel de santé.
