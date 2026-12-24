@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scientific Mindfulness</title>
+<meta name="claude:search" content="A guided mindfulness game drawn like a 16-bit console adventure. The player does the 4-7-8 breath in a small room at dawn, compares how they felt before and after, keeps a private journal, and drifts through a pixel city with five companions. Playable on a phone in six languages.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#24104a">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="game">
+  <header>
+    <button id="leave" type="button" hidden></button>
+    <span class="gap"></span>
+    <button id="sound" type="button" aria-pressed="true"></button>
+    <label><span class="sr" id="lang-label"></span><select id="lang"></select></label>
+  </header>
+  <canvas id="screen" width="320" height="224" aria-hidden="true"></canvas>
+  <section id="panel" aria-live="polite"></section>
+</main>
+<script src="i18n/en.js"></script>
+<script src="i18n/es.js"></script>
+<script src="i18n/pt.js"></script>
+<script src="i18n/fr.js"></script>
+<script src="i18n/el.js"></script>
+<script src="i18n/hi.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
