@@ -21,7 +21,7 @@ THE FOUR WEEKS
 • Week 4, the park: walking step by step, and the dérive, a walk with no destination.
 
 WHENEVER YOU WANT
-• Make your own character: skin, hair, clothes and details. Or be someone else: a naga, a kinnari, a snow lion, an elf.
+• Make your own character: skin, hair, clothes and details. Or be someone else: a naga, a kinnari, a snow lion, an elf. Every one in feminine, masculine and non-binary versions, with a haute couture wardrobe.
 • Free meditation: choose any time. No clock on screen, only a sky that slowly changes, and bells at the end.
 • Every practice on its own, outside the weeks.
 • Change the minutes, the breaths and the steps before each practice.

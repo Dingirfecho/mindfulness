@@ -74,6 +74,7 @@ body, #panel, header { transition: background-color 1.2s; }
 .dressing #screen { position: sticky; top: env(safe-area-inset-top); z-index: 1; width: auto; height: 30dvh; max-width: 100%; align-self: center; }
 .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tabs .btn { padding: 6px 4px; font-size: 15px; }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .btn[aria-pressed=true] { background: var(--gold); color: #2a1a00; box-shadow: inset 3px 3px 0 #fff3b0, inset -3px -3px 0 #b07d10; }
 h3 { margin: 6px 0 0; font-size: 16px; font-weight: 700; color: var(--soft); }
 .beings { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
@@ -82,5 +83,6 @@ h3 { margin: 6px 0 0; font-size: 16px; font-weight: 700; color: var(--soft); }
 .tell { min-height: 2.9em; font-size: 17px; }
 .pick { grid-template-columns: minmax(0, 1fr) 48px minmax(0, 116px) 48px; }
 .pick output { font-size: 16px; line-height: 1.2; }
+.pick output small { display: block; font-size: 12px; color: var(--soft, #c9c4f4); font-weight: 500; }
 .swatch { display: inline-block; width: 40px; height: 28px; border: 3px solid var(--ink); vertical-align: middle; }
 .dressing .opts { position: sticky; bottom: 0; padding: 8px 0; background: var(--panel-lo); }
