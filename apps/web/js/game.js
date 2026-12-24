@@ -8,12 +8,16 @@
 
   // ---- saved data, only in this browser
   let canSave = true;
-  let store = { lang: null, sound: true, seen: false, draft: '', journal: [], w: 1, weeks: [], today: null, prefs: {} };
+  let store = { lang: null, sound: true, seen: false, draft: '', journal: [], w: 1, weeks: [], today: null, prefs: {}, me: null };
   try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { canSave = false; }
   if (!Array.isArray(store.journal)) store.journal = [];
   if (!store.weeks.length && Array.isArray(store.week)) store.weeks = [store.week];   // saved before there were four weeks
   store.weeks = [0, 1, 2, 3].map(i => Array.isArray(store.weeks[i]) ? store.weeks[i] : []); delete store.week;
   if (![1, 2, 3, 4].includes(store.w)) store.w = 1;
+  // The player's character: one being and an index into ART.LOOKS for each thing that can change.
+  const PLAIN = { kin: 'human', skin: 0, hair: 0, tone: 1, beard: 0, top: 0, topc: 0, legs: 0, legc: 0, shoe: 0, extra: 0 };
+  const tidy = m => Object.fromEntries(Object.entries(PLAIN).map(([k, v]) => [k, k === 'kin' ? Object.hasOwn(ART.BEINGS, m?.kin) ? m.kin : v : ART.LOOKS[k][m?.[k]] === undefined ? v : m[k]]));
+  ART.dress(tidy(store.me));
   const week = () => store.weeks[store.w - 1];                    // the dates of the days done in the current week
   const persist = () => { try { const json = JSON.stringify(store); localStorage.setItem(KEY, json); self.NATIVE?.keep(json); return canSave = true; } catch { return canSave = false; } };
   const wanted = store.lang || (navigator.languages || []).map(l => l.slice(0, 2)).find(l => LANGS.includes(l)) || 'en';
@@ -81,7 +85,7 @@
   }
   function start(flow, ...args) {
     run++; timers = []; tick = null; keys = null; count = null; tint = null; paused = false; again = null; quiet(false); ring?.stop(); if (ring) self.NATIVE?.alarm(0); ring = null;
-    $('leave').hidden = flow === home || flow === title;
+    $('leave').hidden = flow === home || flow === title; document.body.classList.remove('dressing'); ART.dress(tidy(store.me));
     flow(...args);
   }
 
@@ -335,6 +339,7 @@
       await say(() => T.caution_t, () => T.caution);
       await say(() => T.caution_t, () => T.caution2, () => T.understood);
       store.seen = true; persist();
+      await character();
     }
     start(home);
   }
@@ -354,13 +359,59 @@
         ...done < 7 ? [{ v: 'day', label: dayName(w, n), small: resumed ? T.day_resume : week().at(-1) === today() ? T.day_more : T.day_s[w - 1].replace('{m}', minutes(w, n)), main: true }]
           : [w < 4 ? { v: 'on', label: label('next_week', w + 1), small: T.places[w], main: true } : { v: 'fin', label: T.fin_t, main: true }, { v: 'redo', label: T.week_redo, small: T.week_redo_s }],
         { v: 'free', label: T.free, small: T.free_s }, { v: 'practices', label: T.practices, small: T.practices_s }, { v: 'group', label: T.group, small: T.group_s },
-        { v: 'weeks', label: T.weeks_t, small: T.weeks_s }, { v: 'journal', label: T.journal + (store.journal.length ? ` (${store.journal.length})` : '') }, { v: 'about', label: T.about, small: T.about_s }],
+        { v: 'weeks', label: T.weeks_t, small: T.weeks_s }, { v: 'journal', label: T.journal + (store.journal.length ? ` (${store.journal.length})` : '') }, { v: 'look', label: T.look_t, small: T.look_s }, { v: 'about', label: T.about, small: T.about_s }],
     });
     if (go === 'on') { store.w++; persist(); return start(home); }
     if (go === 'redo') { store.weeks[w - 1] = []; store.today = null; persist(); return start(home); }
-    start({ day, free, practices, group, weeks, journal, about, fin: () => finale().then(() => start(home)) }[go]);
+    start({ day, free, practices, group, weeks, journal, about, look: () => character().then(() => start(home)), fin: () => finale().then(() => start(home)) }[go]);
   }
   const backTo = () => ({ v: null, label: T.back });
+  // Who you are in the city. Everything is drawn at once and saved when the person is happy with it.
+  async function character() {
+    let me = tidy(store.me), tab = 0;
+    const id = run, TABS = [null, ['skin', 'hair', 'tone', 'beard'], ['top', 'topc', 'legs', 'legc'], ['shoe', 'extra']], L = ART.LOOKS;
+    await scene(() => { ART.dress(me); draw = t => { paint('look'); ART.drawLook(t, still.matches); }; });
+    document.body.classList.add('dressing');
+    await new Promise(ok => {
+      const set = more => { me = { ...me, ...more }; ART.dress(me); };
+      const be = kin => { const [skin, hair, tone, beard] = ART.BEINGS[kin].is; return { kin, skin, hair, tone, beard }; };
+      const row = k => {
+        const line = el('div', 'step pick'), out = el('output'), n = L[k].length, names = T.look_names[k];
+        const sync = () => {
+          const v = L[k][me[k]]; out.replaceChildren();
+          if (names) out.textContent = names[me[k]];
+          else { const c = el('span', 'swatch'); c.style.background = ART.css(Array.isArray(v) ? v[0] : v); out.append(c, el('span', 'sr', `${me[k] + 1} / ${n}`)); }
+        };
+        const turn = d => { set({ [k]: (me[k] + d + n) % n }); sync(); }, less = button('◀', () => turn(-1), 'center'), more = button('▶', () => turn(1), 'center');
+        less.setAttribute('aria-label', `${T.look_rows[k]}: ◀`); more.setAttribute('aria-label', `${T.look_rows[k]}: ▶`); out.setAttribute('aria-live', 'polite');
+        line.append(el('span', 'name', T.look_rows[k]), less, out, more); sync(); return line;
+      };
+      const beings = () => {
+        const box = el('div', 'stack'), about = el('p', 'lead'); about.setAttribute('aria-live', 'polite');
+        const tell = () => { about.replaceChildren(el('span', 'who', T.beings[me.kin][0] + '. '), T.beings[me.kin][1]); };
+        T.kinds.forEach((name, g) => {
+          const grid = el('div', 'beings');
+          for (const [kin, b] of Object.entries(ART.BEINGS)) if (b.group === g) {
+            const it = button('', () => { set(be(kin)); tell(); for (const x of box.querySelectorAll('.being')) x.setAttribute('aria-pressed', x === it); }, 'being');
+            it.append(ART.portrait({ ...PLAIN, ...be(kin) }), el('span', '', T.beings[kin][0])); it.setAttribute('aria-pressed', kin === me.kin); grid.append(it);
+          }
+          box.append(el('h3', '', name), grid);
+        });
+        tell(); about.className = 'lead tell'; box.prepend(about); return box;
+      };
+      const show = () => {
+        const tabs = el('div', 'tabs'), acts = el('div', 'opts two');
+        T.look_tabs.forEach((name, i) => { const b = button(name, () => { tab = i; show(); }, 'center'); b.setAttribute('aria-pressed', i === tab); tabs.append(b); });
+        const any = n => Math.floor(Math.random() * n), kins = Object.keys(ART.BEINGS);
+        acts.append(button(T.look_random, () => { set({ ...be(kins[any(kins.length)]), ...Object.fromEntries(['top', 'topc', 'legs', 'legc', 'shoe', 'extra'].map(k => [k, any(L[k].length)])) }); show(); }, 'center'),
+          button(T.look_done, () => { if (id !== run) return; again = null; store.me = me; persist(); ok(); }, 'main'));
+        const body = tab ? el('div', 'adjust') : beings(); if (tab) body.append(...TABS[tab].map(row));
+        clear(el('h2', '', T.look_t), store.me ? null : el('p', 'soft', T.look_d), tabs, body, acts);
+      };
+      again = show; show();
+    });
+    document.body.classList.remove('dressing');
+  }
   // The book, in its two editions, and the site. They open outside the game.
   function links() {
     const box = el('div', 'opts');
@@ -631,7 +682,7 @@
   let downloads = null;
   self.claude?.use?.('downloads').then(d => { downloads = d; }).catch(() => {});
   async function backup() {
-    const data = new Blob([JSON.stringify({ app: 'scientific-mindfulness', v: 2, w: store.w, weeks: store.weeks, journal: store.journal }, null, 1)], { type: 'application/json' });
+    const data = new Blob([JSON.stringify({ app: 'scientific-mindfulness', v: 2, w: store.w, weeks: store.weeks, me: store.me, journal: store.journal }, null, 1)], { type: 'application/json' });
     const filename = `mindfulness-${today()}.json`;
     if (self.NATIVE) return NATIVE.save(filename, await data.text());
     if (downloads) return void await downloads.save({ filename, data });
@@ -650,6 +701,7 @@
     const fresh = !store.weeks.flat().length;
     (Array.isArray(f.weeks) ? f.weeks : [f.week]).slice(0, 4).forEach((d, i) => { if (Array.isArray(d) && d.length > store.weeks[i].length && d.every(x => /^\d{4}-\d\d-\d\d$/.test(x))) store.weeks[i] = d.slice(0, 7); });
     if (fresh && [1, 2, 3, 4].includes(f.w)) store.w = f.w;
+    if (f.me && !store.me) { store.me = tidy(f.me); ART.dress(store.me); }
     persist(); return add.length;
   }
   function journal() {
