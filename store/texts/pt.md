@@ -21,6 +21,7 @@ AS QUATRO SEMANAS
 • Semana 4, o parque: caminhar passo a passo e a dérive, um passeio sem destino.
 
 QUANDO QUISER
+• Crie seu personagem: pele, cabelo, roupa e detalhes. Ou seja outro ser: um naga, uma kinnari, um leão das neves, um elfo.
 • Meditação livre: escolha o tempo que tiver. Sem relógio na tela, só um céu que muda devagar e sinos no final.
 • Cada prática separada, fora das semanas.
 • Mude os minutos, as respirações e os passos antes de cada prática.

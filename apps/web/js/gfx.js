@@ -34,14 +34,15 @@ const GFX = (() => {
   }
 
   // A surface is {w, h, d}. The screen is one too, so the same tools draw on both.
-  const surface = (w, h) => ({ w, h, d: new Uint8Array(w * h) });
-  const screen = { w: W, h: H, d: fb };
+  // `up` adds rows above y = 0, for whatever is taller than a head: crowns, horns, ears.
+  const surface = (w, h, up = 0) => ({ w, h: h + up, up, d: new Uint8Array(w * (h + up)) });
+  const screen = { w: W, h: H, up: 0, d: fb };
   const pset = (s, x, y, c) => {
-    x |= 0; y |= 0;
+    x |= 0; y = (y | 0) + s.up;
     if (x >= 0 && y >= 0 && x < s.w && y < s.h) s.d[y * s.w + x] = c;
   };
   function rect(s, x, y, w, h, c) {
-    x |= 0; y |= 0; w |= 0; h |= 0;
+    x |= 0; y = (y | 0) + s.up; w |= 0; h |= 0;
     const x0 = Math.max(0, x), x1 = Math.min(s.w, x + w);
     if (x1 <= x0) return;
     for (let j = Math.max(0, y); j < Math.min(s.h, y + h); j++) s.d.fill(c, j * s.w + x0, j * s.w + x1);
@@ -82,7 +83,7 @@ const GFX = (() => {
     return s;
   }
   function blit(dst, src, x, y, flip) {
-    x = Math.round(x); y = Math.round(y);
+    x = Math.round(x); y = Math.round(y) - src.up;
     for (let j = 0; j < src.h; j++) {
       const ty = y + j; if (ty < 0 || ty >= dst.h) continue;
       for (let i = 0; i < src.w; i++) {

@@ -4,43 +4,210 @@ const ART = (() => {
   const rng = seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 
   // ---- Line 0: people. Shared by every scene.
-  const PEOPLE = '000 102 754 633 421 311 113 312 621 667 155 034 762 531 733 512';
-  const C = { ink: 1, light: [2, 3], dark: [4, 5], tan: [13, 4], black: 6, brown: 7, red: 8, grey: 9,
-    teal: [10, 11], gold: [12, 13], coral: [14, 15], navy: [6, 1], white: [9, 11], wine: [15, 7] };
+  const PEOPLE = '000 102 754 633 421 311 113 352 621 667 155 034 762 531 733 512';
+  const C = { ink: 1, light: [2, 3], dark: [4, 5], tan: [13, 4], black: 6, brown: 5, green: 7, red: 8, grey: 9,
+    teal: [10, 11], gold: [12, 13], coral: [14, 15], navy: [6, 1], white: [9, 11], wine: [15, 5] };
 
   // The player first, then the five companions.
   const CAST = [
     { skin: C.light, hair: C.brown, style: 'short', top: C.coral, legs: C.navy, shoe: 9 },
     { name: 'Ada', skin: C.dark, hair: C.black, style: 'afro', top: C.gold, legs: C.wine, shoe: 6, long: 1 },
-    { name: 'Teo', skin: C.light, hair: C.red, style: 'beard', top: C.teal, legs: C.navy, shoe: 7 },
+    { name: 'Teo', skin: C.light, hair: C.red, style: 'short', beard: 'full', top: C.teal, legs: C.navy, shoe: 5 },
     { name: 'Iris', skin: C.light, hair: C.grey, style: 'bun', top: C.wine, legs: C.navy, shoe: 1, long: 1 },
-    { name: 'Ravi', skin: C.tan, hair: C.black, style: 'short', top: C.white, legs: C.wine, shoe: 7, scarf: 14 },
+    { name: 'Ravi', skin: C.tan, hair: C.black, style: 'short', top: C.white, legs: C.wine, shoe: 5, scarf: 14 },
     { name: 'Noor', skin: C.tan, hair: 10, style: 'veil', top: C.coral, legs: C.navy, shoe: 9, long: 1 },
   ];
 
+  // What the player can choose. Colours are pairs from line 0, light and shade.
+  const LOOKS = {
+    skin: [C.light, [3, 13], C.tan, C.dark, [5, 1], [7, 11], [10, 11], [12, 13], [15, 5], [6, 1], [9, 10]],
+    hair: ['short', 'long', 'curls', 'afro', 'bun', 'braids', 'mohawk', 'bald', 'veil'],
+    tone: [6, 5, 13, 12, 8, 9, 10, 14, 7, 15],
+    beard: [null, 'full', 'moustache'],
+    top: ['jumper', 'tee', 'stripes', 'coat', 'overalls', 'dress'],
+    topc: [C.coral, C.gold, C.teal, C.wine, C.white, [8, 15], [7, 11], [6, 1]],
+    legs: ['trousers', 'shorts', 'skirt'],
+    legc: [[6, 1, 11], [15, 5, 5], [11, 6, 10], [13, 4, 4], [9, 11, 11], [5, 1, 4]],
+    shoe: [9, 6, 5, 14, 12, 10],
+    extra: [null, 'glasses', 'scarf', 'beanie', 'flower'],
+  };
+  // Who the player can be. `is` holds the look each one starts with (skin, hair, tone, beard), and the player can change it.
+  // The rest are the parts drawn on top of a person. Groups: Buddhist sutras, Thailand, Tibet and the Himalaya, fantasy.
+  const BEINGS = {
+    human: { group: 0, is: [0, 0, 1, 0] },
+    apsara: { group: 0, is: [2, 4, 0, 0], crown: 'tiara', ribbon: 14 },
+    gandharva: { group: 0, is: [6, 1, 0, 0], crown: 'garland', halo: 12 },
+    asura: { group: 0, is: [8, 6, 0, 0], faces: 1, arms: 1, tusks: 1 },
+    yaksha: { group: 0, is: [5, 7, 0, 0], crown: 'spire', tusks: 1, stare: 1 },
+    garuda: { group: 0, is: [7, 6, 9, 0], beak: 12, wings: [15, 8, 12] },
+    naga: { group: 0, is: [6, 7, 0, 0], hood: 1, tail: 'snake' },
+    kinnari: { group: 1, is: [1, 4, 0, 0], crown: 'spire', wings: [12, 13, 9], tail: 'bird' },
+    singha: { group: 1, is: [7, 7, 4, 0], mane: 1, ears: 'round', snout: [9, 5], tail: 'tuft' },
+    vanara: { group: 1, is: [10, 7, 5, 0], crown: 'tiara', ears: 'side', snout: [3, 5], tail: 'long' },
+    hatsadiling: { group: 1, is: [10, 7, 5, 0], ears: 'elephant', trunk: 1, wings: [15, 14, 12], crown: 'tiara' },
+    nariphon: { group: 1, is: [1, 1, 8, 0], stem: 1 },
+    phitakhon: { group: 1, is: [10, 7, 0, 0], mask: 1 },
+    snowlion: { group: 2, is: [10, 7, 6, 0], mane: 1, ears: 'round', snout: [9, 1], tail: 'tuft' },
+    windhorse: { group: 2, is: [10, 7, 4, 0], ears: 'tall', snout: [3, 5], long: 1, crest: 1, jewel: 1, tail: 'hair' },
+    druk: { group: 2, is: [6, 7, 3, 0], horns: 'back', snout: [10, 1], mane: 1, whiskers: 1, tail: 'snake' },
+    migo: { group: 2, is: [3, 7, 5, 0], fur: 1 },
+    tsen: { group: 2, is: [8, 7, 0, 0], helmet: 1, stare: 1 },
+    skeleton: { group: 2, is: [10, 7, 0, 0], skull: 1, crown: 'points' },
+    stag: { group: 2, is: [3, 7, 1, 0], ears: 'leaf', horns: 'antlers', snout: [13, 1] },
+    elf: { group: 3, is: [0, 1, 3, 0], ears: 'point' },
+    dwarf: { group: 3, is: [1, 5, 4, 1], small: 2 },
+    halfling: { group: 3, is: [1, 2, 1, 0], small: 3, ears: 'tip' },
+    gnome: { group: 3, is: [0, 0, 5, 1], small: 4, crown: 'cone' },
+    orc: { group: 3, is: [5, 6, 0, 0], ears: 'tip', tusks: 1 },
+    goblin: { group: 3, is: [5, 7, 0, 0], small: 3, ears: 'point', stare: 1 },
+    faun: { group: 3, is: [2, 2, 1, 0], ears: 'leaf', horns: 'short', tail: 'stub' },
+  };
+  const person = me => {
+    const L = k => LOOKS[k][me[k]], top = L('top'), legs = top === 'dress' ? [...L('topc'), L('topc')[1]] : L('legc'), extra = L('extra');
+    return { skin: L('skin'), hair: L('tone'), style: L('hair'), beard: L('beard'), cut: top, top: L('topc'), legs, low: top === 'dress' ? 'skirt' : L('legs'), shoe: L('shoe'),
+      long: top === 'coat' || top === 'dress' ? 1 : 0, scarf: extra === 'scarf' ? me.topc === 0 ? 10 : 14 : 0, extra, kin: BEINGS[me.kin] };
+  };
+  const NONE = {}, tri = (s, a, b, c, col) => poly(s, [a, b, c], col);
+
+  // The parts of a being, from the side. `behind` goes under the body, the rest over the head. h is how far down the head is.
+  function sideParts(s, p, h, behind) {
+    const k = p.kin || NONE, [k0, k1] = p.skin, P = (pts, c) => poly(s, pts.map(([x, y]) => [x, y + h]), c), E = (x, y, a, b, c) => ellipse(s, x, y + h, a, b, c), R = (x, y, w, q, c) => rect(s, x, y + h, w, q, c);
+    const L = (x0, y0, x1, y1, r, c) => limb(s, x0, y0 + h, x1, y1 + h, r, c);
+    if (behind) {
+      if (k.halo) { E(16, 9, 12, 12, k.halo); E(16, 9, 10.5, 10.5, 0); }
+      if (k.ribbon) for (let i = 0; i < 26; i++) { const y = i * 1.3; R(6 - Math.sin(i / 25 * Math.PI) * 5 + (i > 18 ? (i - 18) * .4 : 0), y, 2, 3, i % 7 < 5 ? k.ribbon : 15); }
+      if (k.hood) { E(12, 7, 9.5, 12, k0); E(10, 8, 6, 9, k1); for (const [x, y] of [[4, 0], [10, -6], [18, -6]]) { E(x, y, 3.4, 3, k0); pset(s, x + 1, y + h, 1); } }
+      if (k.mane) { E(12, 10, 9, 10, p.hair); for (const [x, y] of [[4, 4], [3, 10], [5, 17], [10, 20]]) E(x, y, 3, 3, p.hair); }
+      if (k.arms) { L(15, 21, 7, 15, 1.5, p.top[1]); L(7, 15, 9, 8, 1.5, k1); }
+      if (k.tail === 'snake') { L(12, 32, 6, 37, 2, k0); L(6, 37, 2, 34, 1.5, k0); L(2, 34, 3, 29, 1, k1); }
+      if (k.tail === 'tuft') { L(12, 32, 5, 33, 1, k0); L(5, 33, 3, 27, 1, k0); E(3, 24, 3, 4, p.hair); }
+      if (k.tail === 'long') { L(12, 32, 4, 36, 1, k0); L(4, 36, 2, 26, 1, k0); L(2, 26, 5, 22, 1, k0); }
+      if (k.tail === 'hair') { L(12, 31, 5, 32, 2, p.hair); L(5, 32, 3, 43, 2, p.hair); }
+      if (k.tail === 'bird') { P([[12, 30], [1, 26], [0, 31], [11, 35]], k.wings[0]); P([[12, 32], [2, 35], [4, 39], [13, 36]], k.wings[1]); }
+      if (k.tail === 'stub') tri(s, [12, 30 + h], [7, 29 + h], [12, 34 + h], p.hair);
+      return;
+    }
+    if (k.wings) { const [a, b, c] = k.wings; P([[15, 19], [6, 17], [1, 24], [2, 40], [7, 37], [12, 31]], a); P([[8, 24], [3, 27], [3, 38], [8, 33]], b); L(7, 18, 2, 24, 1, c); for (const y of [27, 31, 35]) R(3, y, 6 - (y - 27) / 3, 1, c); }
+    if (k.fur) { E(16, 9, 7.5, 8, p.hair); for (const [x, y] of [[9, 5], [8, 11], [11, 16], [16, 1]]) tri(s, [x - 3, y + h + 3], [x - 2, y + h - 2], [x + 3, y + h], p.hair); R(18, 7, 5, 7, k0); R(20, 8, 1, 2, 1); R(20, 12, 3, 1, 1); }
+    if (k.faces) { R(11, 8, 4, 7, k1); R(11, 10, 2, 1, 1); R(11, 13, 2, 1, 1); }
+    if (k.snout) { const [a, n] = k.snout, q = k.long ? 6 : 4; E(21 + q * .3, 12, q, 3, k0); E(22 + q * .4, 13, q - 1, 2, a); R(24 + (k.long ? 3 : 0), 10, 2, 2, n); R(20, 14, 5, 1, 1); }
+    if (k.beak) { P([[21, 8], [25, 9], [28, 14], [24, 13], [21, 14]], k.beak); R(21, 11, 4, 1, 13); }
+    if (k.trunk) { L(22, 11, 27, 16, 2, k0); L(27, 16, 27, 23, 1.5, k0); L(27, 23, 30, 24, 1, k1); L(22, 15, 26, 14, .5, 9); }
+    if (k.whiskers) { L(23, 14, 27, 18, .5, 12); L(18, 16, 19, 20, 1, 12); }
+    if (k.tusks) { R(20, 14, 3, 1, 1); R(21, 11, 1, 3, 9); }
+    if (k.stare) { R(19, 7, 3, 4, 9); R(20, 8, 2, 2, 1); R(18, 6, 4, 1, 1); }
+    if (k.skull) { E(17, 9, 6, 6.5, k0); R(18, 7, 4, 4, 1); R(18, 14, 5, 3, k0); for (const x of [18, 20, 22]) R(x, 14, 1, 3, 1); E(12, 10, 3, 5, 14); E(12, 10, 1.6, 3.2, 12); }
+    if (k.mask) { P([[13, 2], [22, 2], [24, 9], [21, 18], [13, 18]], 9); R(19, 6, 3, 3, 15); R(20, 7, 1, 1, 1); L(22, 10, 29, 13, 1.5, 15); R(18, 14, 5, 2, 1); R(19, 14, 1, 2, 12); R(21, 14, 1, 2, 12); P([[10, 3], [24, 3], [20, -7], [14, -7]], 13); for (const y of [-5, -2, 1]) R(12, y, 10, 1, 12); L(13, 3, 7, -5, 1.5, 14); }
+    if (k.helmet) { P([[11, 7], [12, 1], [17, -4], [22, 1], [23, 7]], 13); R(11, 5, 12, 2, 12); R(11, 7, 3, 7, 13); L(17, -4, 17, -11, .5, 12); P([[17, -11], [9, -9], [17, -6]], 14); }
+    if (k.crest) for (let i = 0; i < 9; i++) E(13 - Math.sin(i / 3) * 1.5 - i * .3, 0 + i * 2.2, 2.6, 2.4, p.hair);
+    const ear = k.ears;
+    if (ear === 'point') P([[17, 10], [7, 4], [14, 14]], k1);
+    if (ear === 'tip') P([[17, 9], [11, 6], [15, 13]], k1);
+    if (ear === 'round') { E(13, 3, 3, 3, k0); E(13, 3.6, 1.4, 1.4, 14); }
+    if (ear === 'side') { E(14, 10, 3.2, 3.6, k0); E(14, 10, 1.6, 2, 3); }
+    if (ear === 'tall') { P([[12, 5], [13, -5], [17, 4]], k0); }
+    if (ear === 'leaf') P([[16, 8], [6, 7], [9, 12], [15, 12]], k1);
+    if (ear === 'elephant') { E(11, 11, 6, 8, k0); E(10.5, 11.5, 4, 6, 14); }
+    if (k.horns === 'back') { L(16, 3, 9, -3, 1.5, 12); L(9, -3, 6, -8, 1, 12); }
+    if (k.horns === 'antlers') { L(16, 3, 13, -7, 1, 13); L(13, -7, 17, -12, 1, 13); L(14, -4, 8, -8, 1, 13); L(16, 0, 21, -5, 1, 13); }
+    if (k.horns === 'short') { L(17, 3, 15, -3, 1.5, 9); L(15, -3, 18, -6, 1, 9); }
+    if (k.crown === 'tiara' || k.crown === 'spire') { R(12, 3, 11, 2, 12); R(20, 2, 2, 2, 15); R(12, 5, 11, 1, 13); }
+    if (k.crown === 'spire') { P([[13, 3], [21, 3], [18, -3], [16, -3]], 12); P([[16, -3], [18, -3], [17, -12]], 12); R(14, 0, 6, 1, 13); R(15, -3, 4, 1, 15); }
+    if (k.crown === 'garland') for (let i = 0; i < 6; i++) E(12 + i * 2, 4 - (i % 2), 1.7, 1.7, i % 2 ? 12 : 14);
+    if (k.crown === 'points') { R(12, 3, 11, 2, 12); for (const x of [13, 17, 21]) { E(x, 0, 1.8, 2, 9); pset(s, x, h, 1); } }
+    if (k.crown === 'cone') { P([[9, 5], [24, 5], [15, -13]], 14); R(9, 4, 15, 2, 15); L(15, -10, 10, -9, 1, 14); }
+    if (k.jewel) { E(17, -9, 3.6, 4, 15); tri(s, [14, h - 9], [20, h - 9], [17, h - 14], 14); E(17, -8, 2, 2, 12); }
+    if (k.stem) { L(16, 3, 15, -4, 1, 7); P([[15, -3], [6, -7], [9, -1]], 7); P([[15, -2], [25, -7], [22, 0]], 7); }
+  }
+  // The same parts from the front. m is the middle, u rises with the breath.
+  function frontParts(s, p, m, u, behind, open) {
+    const k = p.kin || NONE, [k0, k1] = p.skin, both = f => { f(-1); f(1); };
+    const P = (pts, c) => poly(s, pts.map(([x, y]) => [m + x, y - u]), c), E = (x, y, a, b, c) => ellipse(s, m + x, y - u, a, b, c), R = (x, y, w, q, c) => rect(s, m + x, y - u, w, q, c), L = (x0, y0, x1, y1, r, c) => limb(s, m + x0, y0 - u, m + x1, y1 - u, r, c);
+    if (behind) {
+      if (k.halo) { E(0, 15, 19, 19, k.halo); E(0, 15, 17, 17, 0); }
+      if (k.ribbon) { E(0, 22, 27, 25, k.ribbon); E(0, 23, 24, 22.5, 0); both(d => { L(d * 26, 24, d * 30, 40, 1.5, k.ribbon); L(d * 30, 40, d * 25, 52, 1.5, 15); }); }
+      if (k.wings) { const [a, b, c] = k.wings; both(d => { P([[d * 8, 32], [d * 22, 14], [d * 35, 16], [d * 34, 40], [d * 26, 54], [d * 12, 50]], a); P([[d * 12, 36], [d * 24, 26], [d * 33, 30], [d * 27, 50], [d * 14, 48]], b); L(d * 9, 31, d * 23, 14, 1, c); L(d * 23, 14, d * 34, 16, 1, c); for (const q of [0, 1, 2]) L(d * (20 + q * 5), 28 + q, d * (18 + q * 4), 48 - q * 2, .5, c); }); }
+      if (k.hood) { P([[-9, 32], [-20, 14], [-12, -2], [12, -2], [20, 14], [9, 32]], k0); P([[-7, 32], [-15, 14], [-9, 3], [9, 3], [15, 14], [7, 32]], k1); for (const [x, y] of [[-19, 9], [-13, -1], [0, -6], [13, -1], [19, 9]]) { E(x, y, 4.6, 4, k0); R(x - 2, y, 1, 1, 1); R(x + 2, y, 1, 1, 1); R(x, y + 3, 1, 3, 15); } }
+      if (k.mane) { E(0, 17, 15, 14, p.hair); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; E(Math.cos(a) * 14, 17 + Math.sin(a) * 13, 4, 4, p.hair); } }
+      if (k.fur) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; E(Math.cos(a) * 11, 16 + Math.sin(a) * 11, 3.6, 3.6, p.hair); }
+      if (k.arms) both(d => { L(d * 9, 34, d * 25, 30, 2, p.top[1]); L(d * 25, 30, d * 24, 17, 2, k1); R(d * 24 - 2, 14, 5, 4, k0); });
+      if (k.tail === 'snake') { limb(s, m + 20, 60, m + 32, 56, 2.5, k0); limb(s, m + 32, 56, m + 31, 46, 2, k0); limb(s, m + 31, 46, m + 26, 43, 1, k1); }
+      if (k.tail === 'tuft') { limb(s, m + 20, 60, m + 32, 54, 1, k0); limb(s, m + 32, 54, m + 30, 46, 1, k0); ellipse(s, m + 30, 42, 3.6, 5, p.hair); }
+      if (k.tail === 'long') { limb(s, m + 20, 60, m + 33, 54, 1.5, k0); limb(s, m + 33, 54, m + 29, 38, 1.5, k0); limb(s, m + 29, 38, m + 33, 34, 1, k0); }
+      if (k.tail === 'hair') { limb(s, m + 20, 58, m + 30, 52, 2, p.hair); limb(s, m + 30, 52, m + 33, 63, 2.5, p.hair); }
+      if (k.tail === 'bird') for (const [x, y, c] of [[-34, 58, 0], [34, 58, 0], [-31, 65, 1], [31, 65, 1]]) limb(s, m, 56, m + x, y, 2, k.wings[c]);
+      return;
+    }
+    if (k.faces) both(d => { E(d * 11, 18, 4.5, 7.5, k1); R(d * 12 - 1, 17, 3, 1, 1); R(d * 12 - 1, 22, 2, 1, 1); });
+    if (k.fur) { E(0, 9, 9.5, 6, p.hair); both(d => E(d * 8, 17, 3, 7, p.hair)); E(0, 25, 7, 3, p.hair); R(-3, 20, 7, 2, k1); }
+    if (k.snout) { const [a, n] = k.snout; E(0, 22, k.long ? 5 : 6.5, k.long ? 7 : 4.5, a); if (k.long) both(d => R(d * 2, 24, 1, 2, n)); else R(-2, 19, 5, 2, n); R(0, 22, 1, 3, 1); R(-3, k.long ? 27 : 24, 7, 1, 1); }
+    if (k.beak) { P([[-6, 17], [6, 17], [2, 25], [0, 28], [-2, 25]], k.beak); R(-3, 20, 7, 1, 13); }
+    if (k.trunk) { L(0, 18, 0, 30, 2.5, k0); L(0, 30, 5, 36, 2, k0); L(5, 36, 9, 34, 1.5, k1); for (const y of [22, 26, 30]) R(-2, y, 5, 1, k1); both(d => L(d * 4, 23, d * 8, 28, 1, 9)); }
+    if (k.whiskers) both(d => { L(d * 5, 22, d * 13, 26, .5, 12); L(d * 13, 26, d * 14, 31, .5, 12); });
+    if (k.tusks) { R(-4, 23, 9, 1, 1); both(d => R(d * 4 - (d > 0 ? 0 : 1), 20, 2, 4, 9)); }
+    if (k.stare) both(d => { R(d * 4 - 3, 12, 6, 1, 1); if (open) { E(d * 4, 17, 2.6, 2.6, 9); R(d * 4 - 1, 16, 2, 2, 1); } });
+    if (k.skull) { E(0, 16, 9, 9, k0); both(d => { E(d * 4, 17, 3, 3.2, 1); if (open) R(d * 4, 17, 1, 1, 12); E(d * 13, 17, 4, 7, 14); E(d * 13, 17, 2.4, 4.6, 12); }); R(0, 21, 1, 2, 1); R(-5, 24, 11, 4, k0); for (let x = -4; x < 6; x += 2) R(x, 24, 1, 4, 1); }
+    if (k.mask) {
+      P([[-10, 6], [10, 6], [12, 16], [7, 30], [-7, 30], [-12, 16]], 9); both(d => { E(d * 5, 15, 3.6, 3.4, 15); if (open) E(d * 5, 15, 1.6, 1.6, 1); else R(d * 5 - 2, 15, 5, 1, 1); R(d * 9 - 1, 21, 3, 3, 10); L(d * 9, 5, d * 17, -5, 1.5, 14); L(d * 17, -5, d * 15, -10, 1, 14); });
+      R(-6, 24, 13, 4, 1); for (let x = -5; x < 7; x += 3) R(x, 24, 2, 2, 12); L(0, 15, 0, 23, 1.5, 15); E(0, 23, 2.4, 2, 14);
+      P([[-13, 7], [13, 7], [8, -9], [-8, -9]], 13); for (const y of [-7, -3, 1, 5]) R(-8 - (y + 7) * .3, y, 17 + (y + 7) * .6, 1, 12);
+    }
+    if (k.helmet) { P([[-11, 11], [-9, 1], [0, -4], [9, 1], [11, 11]], 13); R(-11, 9, 23, 3, 12); both(d => R(d * 10 - 2, 12, 4, 12, 13)); L(0, -4, 0, -12, .5, 12); P([[0, -13], [11, -10], [0, -6]], 14); both(d => P([[d * 7, 1], [d * 15, -5], [d * 9, 5]], 14)); }
+    if (k.crest) { E(0, 7, 4.5, 6, p.hair); P([[-3, 8], [4, 8], [1, 16]], p.hair); }
+    const ear = k.ears;
+    both(d => {
+      if (ear === 'point') P([[d * 7, 14], [d * 20, 8], [d * 8, 21]], k0);
+      if (ear === 'tip') P([[d * 7, 14], [d * 14, 10], [d * 8, 20]], k0);
+      if (ear === 'round') { E(d * 9, 6, 4.4, 4.4, k0); E(d * 9, 6.5, 2.2, 2.2, 14); }
+      if (ear === 'side') { E(d * 11, 16, 4, 4.6, k0); E(d * 11, 16, 2.2, 2.8, 3); }
+      if (ear === 'tall') { P([[d * 3, 8], [d * 9, -6], [d * 10, 10]], k0); P([[d * 6, 6], [d * 8.6, -2], [d * 9, 7]], 3); }
+      if (ear === 'leaf') P([[d * 7, 13], [d * 18, 9], [d * 19, 13], [d * 8, 18]], k1);
+      if (ear === 'elephant') { E(d * 15, 17, 8, 10, k0); E(d * 15.5, 17.5, 5.4, 7.4, 14); }
+      if (k.horns === 'back') { L(d * 5, 8, d * 11, -1, 1.5, 12); L(d * 11, -1, d * 10, -8, 1, 12); }
+      if (k.horns === 'antlers') { L(d * 5, 8, d * 11, -4, 1, 13); L(d * 11, -4, d * 8, -11, 1, 13); L(d * 9, 0, d * 17, -5, 1, 13); L(d * 17, -5, d * 18, -10, 1, 13); }
+      if (k.horns === 'short') { L(d * 5, 8, d * 7, 0, 1.5, 9); L(d * 7, 0, d * 5, -4, 1, 9); }
+    });
+    if (k.horns === 'antlers' || k.ears === 'round' || k.ears === 'elephant') R(-1, 8, 3, 1, k1);
+    if (k.crown === 'tiara' || k.crown === 'spire') { R(-9, 8, 19, 3, 12); R(-9, 11, 19, 1, 13); P([[-4, 8], [4, 8], [0, 2]], 12); R(-1, 7, 3, 3, 15); both(d => R(d * 6, 9, 2, 1, 10)); }
+    if (k.crown === 'spire') { P([[-7, 8], [7, 8], [3, 0], [-3, 0]], 12); R(-5, 4, 11, 1, 13); R(-4, 1, 9, 1, 15); P([[-2, 0], [2, 0], [0, -13]], 12); R(-1, -5, 3, 1, 13); both(d => P([[d * 8, 12], [d * 14, 4], [d * 10, 16]], 12)); }
+    if (k.crown === 'garland') for (let i = -4; i < 5; i++) E(i * 2.3, 8 + Math.abs(i) * .5, 2.2, 2.2, i % 2 ? 12 : 14);
+    if (k.crown === 'points') { R(-10, 8, 21, 2, 12); for (let i = -2; i < 3; i++) { const y = 3 + Math.abs(i); E(i * 5, y, 2.4, 2.8, 9); R(i * 5 - 1, y, 1, 1, 1); R(i * 5 + 1, y, 1, 1, 1); } }
+    if (k.crown === 'cone') { P([[-12, 10], [12, 10], [2, -13]], 14); R(-12, 9, 25, 3, 15); E(3, -12, 2.6, 2.6, 9); }
+    if (k.jewel) { E(0, -7, 5, 5, 15); P([[-4, -8], [4, -8], [0, -14]], 14); E(0, -6, 3, 3, 12); }
+    if (k.stem) { L(0, 7, 0, -4, 1, 7); both(d => { P([[0, -2], [d * 13, -8], [d * 9, 1]], 7); L(0, -2, d * 9, -4, .5, 11); }); }
+  }
+  // Stripes and bibs only paint over cloth that is already there.
+  const over = (s, x, y, w, h, on, c) => { for (let j = y | 0; j < y + h; j++) for (let i = x | 0; i < x + w; i++) if (on.includes(s.d[(j + s.up) * s.w + i])) pset(s, i, j, c); };
+
   // Side view, facing right. phase 0..1 is one full stride (two steps); null stands still.
   function walker(p, phase) {
-    const s = surface(34, 52), a = phase == null ? 0 : phase * Math.PI * 2, move = phase == null ? 0 : 1;
-    const bob = move ? Math.round(Math.abs(Math.cos(a)) * -1) + 1 : 0;
+    const s = surface(34, 52, 14), small = p.kin?.small || 0, len = 8 - small, a = phase == null ? 0 : phase * Math.PI * 2, move = phase == null ? 0 : 1;
+    const bob = move ? Math.round(Math.abs(Math.cos(a)) * -1) + 1 + small * 2 : small * 2;
     const hx = 16, hy = 32 + bob;
     const leg = (t, c) => {
       const th = Math.sin(t) * .5 * move, bend = Math.max(0, Math.cos(t)) * .75 * move;
-      const kx = hx + Math.sin(th) * 8, ky = hy + Math.cos(th) * 8;
-      const fx = kx + Math.sin(th - bend) * 8, fy = Math.min(48, ky + Math.cos(th - bend) * 8);
-      limb(s, hx, hy, kx, ky, 2.5, c); limb(s, kx, ky, fx, fy, 2, c);
+      const kx = hx + Math.sin(th) * len, ky = hy + Math.cos(th) * len;
+      const fx = kx + Math.sin(th - bend) * len, fy = Math.min(48, ky + Math.cos(th - bend) * len);
+      const bare = p.low === 'shorts' || p.low === 'skirt';
+      limb(s, hx, hy, kx, ky, 2.5, c); limb(s, kx, ky, fx, fy, bare ? 1.5 : 2, bare ? p.skin[c === p.legs[0] ? 0 : 1] : c);
       rect(s, fx - 2, fy, 6, 3, p.shoe);
     };
     const arm = (t, c) => {
       const q = Math.sin(t) * .55 * move, ex = hx + Math.sin(q) * 6, ey = 21 + bob + Math.cos(q) * 6;
       const wx = ex + Math.sin(q + .35) * 5, wy = ey + Math.cos(q + .35) * 5;
-      limb(s, hx, 21 + bob, ex, ey, 1.5, c); limb(s, ex, ey, wx, wy, 1.5, c);
+      limb(s, hx, 21 + bob, ex, ey, 1.5, c); limb(s, ex, ey, wx, wy, 1.5, p.cut === 'tee' ? p.skin[c === p.top[0] ? 0 : 1] : c);
       rect(s, wx - 1, wy, 3, 3, p.skin[0]);
     };
+    sideParts(s, p, bob, true);
     arm(a, p.top[1]); leg(a + Math.PI, p.legs[1]); leg(a, p.legs[0]);
-    const base = p.long ? 38 : 33;
+    const base = p.long ? 38 - (small > 2 ? 2 : 0) : 33;
     poly(s, [[12, 18 + bob], [20, 18 + bob], [21 + (p.long ? 1 : 0), base + bob], [11 - (p.long ? 1 : 0), base + bob]], p.top[0]);
     for (let y = 19; y < base; y++) { pset(s, 12, y + bob, p.top[1]); pset(s, 13, y + bob, p.top[1]); }
     rect(s, 12, base - 1 + bob, 9, 1, p.top[1]);
+    if (p.cut === 'stripes') for (let y = 21; y < base; y += 4) over(s, 11, y + bob, 12, 2, p.top, p.top[0] === 9 ? 10 : 9);
+    if (p.cut === 'overalls') { rect(s, 13, 25 + bob, 8, 9, p.legs[0]); rect(s, 18, 18 + bob, 2, 7, p.legs[0]); pset(s, 18, 25 + bob, 12); }
+    if (p.cut === 'coat') { rect(s, 20, 19 + bob, 1, 8, 9); pset(s, 19, 30 + bob, 12); pset(s, 19, 34 + bob, 12); }
+    if (p.low === 'skirt') { const x = move ? Math.round(Math.abs(Math.sin(a)) * 2) : 0; poly(s, [[12, 30 + bob], [21, 30 + bob], [24 + x, Math.min(46, 42 + bob)], [9 - x, Math.min(46, 42 + bob)]], p.legs[0]); over(s, 7, 31 + bob, 7, 12, [p.legs[0]], p.legs[1]); }
     rect(s, 14, 15 + bob, 5, 4, p.skin[1]);
     // head
     const y = bob;
@@ -52,12 +219,21 @@ const ART = (() => {
     else if (p.style === 'veil') {
       ellipse(s, 15, 9 + y, 7, 7.5, h); rect(s, 10, 12 + y, 9, 8, h); rect(s, 10, 18 + y, 11, 3, 11);
       rect(s, 18, 6 + y, 4, 8, p.skin[0]); pset(s, 20, 9 + y, 1); pset(s, 20, 10 + y, 1);
-    } else {
+    } else if (p.style === 'mohawk') { poly(s, [[12, 6 + y], [12, 1 + y], [21, 1 + y], [22, 5 + y]], h); rect(s, 11, 4 + y, 3, 6, h); }
+    else if (p.style !== 'bald') {
+      if (p.style === 'curls') { ellipse(s, 14, 7 + y, 6, 5.6, h); ellipse(s, 11, 12 + y, 3, 3, h); rect(s, 18, 7 + y, 4, 7, p.skin[0]); pset(s, 20, 9 + y, 1); pset(s, 20, 10 + y, 1); }
       rect(s, 12, 4 + y, 9, 3, h); rect(s, 13, 3 + y, 7, 1, h); rect(s, 11, 5 + y, 5, 6, h); rect(s, 21, 5 + y, 1, 2, h);
       pset(s, 15, 11 + y, p.skin[1]); pset(s, 16, 11 + y, p.skin[1]);
-      if (p.style === 'beard') { rect(s, 16, 13 + y, 6, 4, h); rect(s, 18, 13 + y, 3, 1, p.skin[1]); }
       if (p.style === 'bun') { ellipse(s, 9.5, 5 + y, 3, 3, h); }
+      if (p.style === 'long') { rect(s, 10, 8 + y, 5, 14, h); rect(s, 9, 12 + y, 2, 9, h); }
+      if (p.style === 'braids') { limb(s, 12, 10 + y, 10, 23 + y, 1.5, h); rect(s, 9, 23 + y, 3, 1, 12); rect(s, 9, 24 + y, 2, 2, h); }
     }
+    if (p.beard === 'full') { rect(s, 16, 13 + y, 6, 4, h); rect(s, 18, 13 + y, 3, 1, p.skin[1]); }
+    if (p.beard === 'moustache') rect(s, 19, 12 + y, 4, 2, h);
+    sideParts(s, p, bob, false);
+    if (p.extra === 'glasses') { rect(s, 14, 9 + y, 5, 1, C.ink); rect(s, 18, 8 + y, 5, 4, C.ink); rect(s, 19, 9 + y, 3, 2, 9); }
+    if (p.extra === 'beanie') { rect(s, 12, 1 + y, 9, 4, 12); rect(s, 13, y, 7, 1, 12); rect(s, 11, 4 + y, 12, 3, 13); }
+    if (p.extra === 'flower') { ellipse(s, 14, 6 + y, 2.6, 2.6, 14); rect(s, 13, 5 + y, 2, 2, 12); }
     if (p.scarf) { rect(s, 13, 17 + y, 8, 3, p.scarf); rect(s, 11, 19 + y, 3, 8, p.scarf); }
     arm(a + Math.PI, p.top[1]);
     return outline(s, C.ink);
@@ -71,11 +247,12 @@ const ART = (() => {
   // Front view, eyes closed. b 0..3 is how full the lungs are.
   // pose: cushion, pigeon (on a chair, one shin across), squat (hips on a rolled mat), seiza, table (hidden from the waist down)
   function sitter(p, b, open, pose = 'cushion') {
-    const s = surface(72, 88), m = 36, up = b > 1 ? 1 : 0, [l0, l1] = p.legs, [c0, c1] = p.top, [k0, k1] = p.skin;
+    const s = surface(72, 88, 16), m = 36, up = b > 1 ? 1 : 0, [l0, l1] = p.legs, [c0, c1] = p.top, [k0, k1] = p.skin, bare = p.low === 'shorts' || p.low === 'skirt';
+    frontParts(s, p, m, up, true, open);
     if (pose === 'cushion') {
       ellipse(s, m, 64, 25, 6, 15); ellipse(s, m, 62, 25, 5, 14); rect(s, m - 20, 61, 40, 1, 12);
       ellipse(s, m, 56, 27, 6.5, l0);                              // crossed legs
-      limb(s, m - 22, 56, m + 6, 60, 3, l0); limb(s, m + 22, 56, m - 6, 60, 3, 11);
+      limb(s, m - 22, 56, m + 6, 60, 3, bare ? k0 : l0); limb(s, m + 22, 56, m - 6, 60, 3, bare ? k1 : p.legs[2] ?? 11);
       rect(s, m + 5, 59, 8, 4, k1); rect(s, m - 13, 59, 8, 4, k0);
     } else if (pose === 'pigeon') {
       rect(s, m - 16, 24, 3, 60, 42); rect(s, m + 14, 24, 3, 60, 42); rect(s, m - 16, 26, 32, 4, 41); rect(s, m - 16, 38, 32, 3, 41);
@@ -86,14 +263,18 @@ const ART = (() => {
     const w = 11 + b * .7, y0 = 29 - up;
     poly(s, [[m - w, y0 + 2], [m - w + 4, y0], [m + w - 4, y0], [m + w, y0 + 2], [m + 9 + b * .4, 55], [m - 9 - b * .4, 55]], c0);
     for (let y = y0 + 4; y < 55; y++) dither(s, m + 5, y, 5, 1, c1);
+    if (p.cut === 'stripes') for (let y = y0 + 5; y < 54; y += 6) over(s, m - 14, y, 29, 3, p.top, c0 === 9 ? 10 : 9);
+    if (p.cut === 'overalls') { rect(s, m - 7, 41, 15, 15, l0); rect(s, m - 7, y0 + 1, 3, 41 - y0, l0); rect(s, m + 5, y0 + 1, 3, 41 - y0, l0); rect(s, m - 3, 45, 7, 5, l1); pset(s, m - 6, 42, 12); pset(s, m + 6, 42, 12); }
+    if (p.cut === 'coat') { poly(s, [[m - 4, y0], [m + 5, y0], [m + 1, 42]], 9); rect(s, m, 42, 1, 13, c1); for (const y of [44, 50]) pset(s, m + 3, y, 12); }
+    if (p.cut === 'dress') rect(s, m - 9, 47, 19, 2, c1);
     // arm from the shoulder through the elbow to the hand; k is -1 on the left of the screen
-    const arm = (k, ex, ey, hx, hy) => { const c = k < 0 ? c0 : c1; limb(s, m + k * (w - 1), y0 + 4, m + ex, ey, 2.5, c); limb(s, m + ex, ey, m + hx, hy, 2, c); rect(s, m + hx - 3, hy, 6, 4, k < 0 ? k0 : k1); };
+    const arm = (k, ex, ey, hx, hy) => { const c = k < 0 ? c0 : c1; limb(s, m + k * (w - 1), y0 + 4, m + ex, ey, 2.5, c); limb(s, m + ex, ey, m + hx, hy, 2, p.cut === 'tee' ? k < 0 ? k0 : k1 : c); rect(s, m + hx - 3, hy, 6, 4, k < 0 ? k0 : k1); };
     if (pose === 'pigeon') {
-      limb(s, m + 7, 58, m + 9, 63, 4, l1); limb(s, m + 9, 63, m + 9, 79, 3, l1); rect(s, m + 5, 80, 9, 4, p.shoe);
-      limb(s, m - 5, 57, m - 21, 61, 4, l0); limb(s, m - 21, 63, m + 1, 62, 3, l0); rect(s, m + 2, 59, 8, 5, k0);
+      limb(s, m + 7, 58, m + 9, 63, 4, l1); limb(s, m + 9, 63, m + 9, 79, 3, bare ? k1 : l1); rect(s, m + 5, 80, 9, 4, p.shoe);
+      limb(s, m - 5, 57, m - 21, 61, 4, l0); limb(s, m - 21, 63, m + 1, 62, 3, bare ? k0 : l0); rect(s, m + 2, 59, 8, 5, k0);
       arm(-1, -19, 45, -18, 55); arm(1, 16, 46, 5, 55);
     } else if (pose === 'squat') {
-      for (const k of [-1, 1]) { const c = k < 0 ? l0 : l1; limb(s, m + k * 6, 56, m + k * 20, 44, 3.5, c); limb(s, m + k * 20, 44, m + k * 17, 64, 3, c); rect(s, m + k * 17 - 5, 65, 10, 4, p.shoe); }
+      for (const k of [-1, 1]) { const c = k < 0 ? l0 : l1; limb(s, m + k * 6, 56, m + k * 20, 44, 3.5, c); limb(s, m + k * 20, 44, m + k * 17, 64, 3, bare ? k < 0 ? k0 : k1 : c); rect(s, m + k * 17 - 5, 65, 10, 4, p.shoe); }
       arm(-1, -11, 46, -6, 61); arm(1, 11, 46, 6, 61);
     } else if (pose === 'seiza') {
       for (const k of [-1, 1]) { const c = k < 0 ? l0 : l1; limb(s, m + k * 7, 54, m + k * 8, 60, 6, c); ellipse(s, m + k * 8, 61, 7, 5, c); }
@@ -101,27 +282,63 @@ const ART = (() => {
     } else if (pose === 'table') { arm(-1, -19, 44, -9, 51); arm(1, 19, 44, 9, 51); }
     else { arm(-1, -18, 45, -18, 52); arm(1, 18, 45, 18, 52); }
     // head
+    if (p.style === 'long') { ellipse(s, m, 15 - up, 11.5, 11, p.hair); rect(s, m - 11, 15 - up, 23, 22, p.hair); over(s, m - 5, 30, 11, 8, [p.hair], c0); }
     rect(s, m - 3, 25 - up, 6, 6, k1);
     if (p.style === 'veil') { ellipse(s, m, 17 - up, 12.5, 13, p.hair); poly(s, [[m - 12, 18], [m + 12, 18], [m + 14, 33], [m - 14, 33]], p.hair); rect(s, m - 12, 31, 25, 2, 11); }
     if (p.style === 'bun') ellipse(s, m, 2 - up, 4.5, 3.6, p.hair);
     ellipse(s, m, 17 - up, 8.5, 9.5, k0);
     if (p.style !== 'veil') { rect(s, m - 10, 16 - up, 2, 4, k0); rect(s, m + 8, 16 - up, 2, 4, k1); }
     if (p.style === 'afro') { ellipse(s, m, 10 - up, 14, 10, p.hair); ellipse(s, m, 18 - up, 8, 8, k0); }
+    if (p.style === 'curls') { for (const [x, y, q] of [[-8, 9, 5], [-4, 5, 5], [2, 4, 5], [7, 8, 5], [-10, 15, 3.5], [10, 15, 3.5]]) ellipse(s, m + x, y - up, q, q, p.hair); ellipse(s, m, 18 - up, 8, 8, k0); }
     if (p.style === 'veil') rect(s, m - 8, 7 - up, 17, 4, p.hair);
-    else {
+    else if (p.style === 'mohawk') poly(s, [[m - 3, 13 - up], [m - 4, 1], [m + 4, 1], [m + 3, 13 - up]], p.hair);
+    else if (p.style !== 'bald') {
       ellipse(s, m, 11 - up, 9.4, 6.5, p.hair); rect(s, m - 9, 11 - up, 2, 5, p.hair); rect(s, m + 8, 11 - up, 2, 5, p.hair);
       rect(s, m - 5, 13 - up, 11, 4, k0); rect(s, m - 2, 12 - up, 9, 2, k0);
     }
-    if (p.style === 'beard') { ellipse(s, m, 24 - up, 7, 4.5, p.hair); rect(s, m - 8, 18 - up, 2, 6, p.hair); rect(s, m + 7, 18 - up, 2, 6, p.hair); }
-    for (const x of [m - 4, m + 4]) if (open) rect(s, x - 1, 16 - up, 2, 3, C.ink); else { rect(s, x - 1, 18 - up, 3, 1, C.brown); }   // closed eyes
+    if (p.style === 'braids') for (const k of [-1, 1]) { limb(s, m + k * 9, 14 - up, m + k * 11, 36, 2, p.hair); rect(s, m + k * 11 - 2, 36, 4, 2, 12); rect(s, m + k * 11 - 1, 38, 3, 3, p.hair); }
+    if (p.beard === 'full') { ellipse(s, m, 24 - up, 7, 4.5, p.hair); rect(s, m - 8, 18 - up, 2, 6, p.hair); rect(s, m + 7, 18 - up, 2, 6, p.hair); }
+    for (const x of [m - 4, m + 4]) if (open) rect(s, x - 1, 16 - up, 2, 3, C.ink); else { rect(s, x - 1, 18 - up, 3, 1, k0 === 5 ? 4 : k0 === 6 ? 9 : k0 > 5 ? 1 : C.brown); }   // closed eyes
     pset(s, m, 20 - up, k1); pset(s, m + 1, 20 - up, k1);
     rect(s, m - 2, 23 - up, 5, 1, k1);
+    if (p.beard === 'moustache') { rect(s, m - 4, 21 - up, 9, 2, p.hair); }
+    frontParts(s, p, m, up, false, open);
+    if (p.extra === 'glasses') { for (const x of [m - 8, m + 1]) { rect(s, x, 14 - up, 7, 1, C.ink); rect(s, x, 20 - up, 7, 1, C.ink); rect(s, x, 14 - up, 1, 7, C.ink); rect(s, x + 6, 14 - up, 1, 7, C.ink); } rect(s, m - 1, 16 - up, 2, 1, C.ink); }
+    if (p.extra === 'beanie') { ellipse(s, m, 8 - up, 10.4, 7, 12); rect(s, m - 10, 9 - up, 21, 4, 13); for (let x = m - 9; x < m + 11; x += 3) rect(s, x, 9 - up, 1, 4, 4); }
+    if (p.extra === 'flower') { ellipse(s, m - 8, 8 - up, 4.2, 4.2, 14); ellipse(s, m - 8, 8 - up, 1.6, 1.6, 12); }
     if (p.scarf) { rect(s, m - 6, 27, 13, 4, p.scarf); rect(s, m + 3, 30, 4, 11, p.scarf); }
     return outline(s, C.ink);
   }
   const posed = {};                                               // drawn once, when first needed
   const figure = (who, pose, b = 0, open = false) => posed[[who, pose, b, open]] ??= sitter(CAST[who], b, open, pose);
   const sitters = [0, 1, 2, 3].map(b => figure(0, 'cushion', b));
+  // The player's own look, drawn again only when it changes.
+  let worn = '';
+  function dress(me) {
+    if (worn === (worn = JSON.stringify(me))) return;
+    const p = CAST[0] = person(me);
+    walkers[0] = { stand: walker(p, null), walk: Array.from({ length: FRAMES }, (_, i) => walker(p, i / FRAMES)) };
+    for (const k in posed) if (k.startsWith('0,')) delete posed[k];
+    for (const b of sitters.keys()) sitters[b] = figure(0, 'cushion', b);
+  }
+  const css = i => { const c = PEOPLE.split(' ')[i]; return `rgb(${[...c].map(v => Math.round(v * 255 / 7)).join(' ')})`; };
+  function portrait(me) {                                         // head and shoulders on a small canvas
+    const s = sitter(person(me), 1, true), c = document.createElement('canvas'); c.width = 56; c.height = 56;
+    const x = c.getContext('2d');
+    for (let j = 0; j < 56; j++) for (let i = 0; i < 56; i++) { const v = s.d[(j + 2) * s.w + i + 8]; if (v) { x.fillStyle = css(v); x.fillRect(i, j, 1, 1); } }
+    return c;
+  }
+  // The wardrobe: the player twice their size, sitting and walking.
+  function drawLook(t, still) {
+    const S = G.screen, twice = (f, x, y) => { for (let j = 0; j < f.h; j++) for (let i = 0; i < f.w; i++) { const c = f.d[j * f.w + i]; if (c) rect(S, x + i * 2, y + (j - f.up) * 2, 2, 2, c); } };
+    G.sky(16, 8, 0, 176); ellipse(S, 160, 116, 74, 74, 25); ellipse(S, 160, 116, 66, 66, 24);
+    for (let y = 122; y < 176; y += 8) rect(S, 80, y, 160, 1 + (y - 122) / 14, 23);
+    rect(S, 0, 176, 320, 48, 32); for (let i = -8; i < 9; i++) limb(S, 160 + i * 22, 176, 160 + i * 60, 224, .5, 33); for (const y of [176, 184, 197, 214]) rect(S, 0, y, 320, 1, 33);
+    ellipse(S, 96, 202, 62, 9, 34, true); ellipse(S, 236, 202, 26, 5, 34, true);
+    const w = walkers[0];
+    twice(figure(0, 'cushion', still ? 1 : Math.round((Math.sin(t * .9) + 1) * 1.5), true), 24, 64);
+    twice(still ? w.stand : w.walk[Math.floor(t / 1.5 * FRAMES) % FRAMES], 202, 102);
+  }
   const ada = [0, 1, 2, 3].map(b => figure(1, 'cushion', b)), adaTalks = figure(1, 'cushion', 1, true);
 
   // ---- The room
@@ -196,7 +413,7 @@ const ART = (() => {
   function glow(S, body, x, y, part, t) {
     const amount = .5 + .5 * Math.sin(t * 1.5);
     for (const [bx, by, w, h] of PARTS[part]) for (let j = by; j < by + h; j++) for (let i = bx; i < bx + w; i++) {
-      const c = body.d[j * body.w + i];
+      const c = body.d[(j + body.up) * body.w + i];
       if (c > 1 && ((i + j) % 2 === 0 || amount > .45)) pset(S, x + i, y + j, 12);
     }
   }
@@ -245,6 +462,7 @@ const ART = (() => {
     patio: ['256 266 367 367 477 577 677 777 356 667 245 356 777 775 777 777', '764 653 775 742 631 753 134 763 775 421 311 612 776 256 477 311', '633 744 522 411 422 533 253 364 142 310 775 763 445 667 256 577'],
     plaza: ['224 325 425 535 645 654 764 775 424 664 313 653 777 765 776 777', '753 642 764 652 541 763 213 763 775 421 311 513 776 246 467 201', '654 765 543 776 434 545 142 363 031 311 775 764 434 656 156 577'],
   };
+  const LOOK = ['102 113 203 304 415 515 624 733 762 773 000 000 000 000 000 000', '201 412 100 000 000 000 000 000 000 000 000 000 000 000 000 000', '000'];
   const DREAM = {
     1: '102 104 206 316 427 547 667 776 315 773 205 763 677 467 756 777',
     2: '416 304 527 156 045 267 103 763 776 603 402 726 776 067 377 102',
@@ -412,7 +630,7 @@ const ART = (() => {
 
   function paint(kind, dream) {
     G.setLine(0, PEOPLE);
-    const p = CITY[kind];
+    const p = kind === 'look' ? LOOK : CITY[kind];
     [1, 2, 3].forEach((l, i) => G.setLine(l, dream ? DREAM[l] : p[i]));
   }
   // cam: scroll in pixels, things: [{type, x}] in street pixels, people: [{i, x, y, phase, flip}]
@@ -517,5 +735,5 @@ const ART = (() => {
       if ((food === 0 || food === 4) && left) for (let i = 0; i < 20; i++) if ((i + (still ? 0 : t * 6) | 0) % 5) for (const q of [-4, 4]) pset(S, 160 + q + Math.sin(i * .4 + (still ? 0 : t * 1.6) + q) * (1 + i * .12), 170 - i, 44);
     }
   }
-  return { paint, paintRoom, drawRoom, drawCity, CAST, FOUND_IN, drawPatio, drawTable, STREETS: Object.keys(CITY).filter(k => FOUND_IN[k]), walkers, sitters };
+  return { paint, paintRoom, drawRoom, drawCity, CAST, FOUND_IN, drawPatio, drawTable, LOOKS, BEINGS, dress, portrait, css, drawLook, STREETS: Object.keys(CITY).filter(k => FOUND_IN[k]), walkers, sitters };
 })();
