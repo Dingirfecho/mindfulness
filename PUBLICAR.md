@@ -3,7 +3,7 @@
 Las dos apps salen de la misma web (`apps/web`) y llevan todo adentro. Los números de versión están en `apps/app/package.json`; el número de build sube solo en cada envío.
 
 - Id de la app: `com.vajrakula.mindfulness`. **No se puede cambiar después del primer envío.** Si quieres otro, es ahora.
-- Nombre en las tiendas: `Scientific Mindfulness`. Nombre bajo el ícono: `Mindfulness`.
+- Nombre en las tiendas: `Scientific Mindfulness`. Nombre bajo el ícono: `Sci Mindful` en iPhone (Apple rechaza `Mindfulness` porque ya está tomado) y `Mindfulness` en Android.
 
 ## Antes de la primera vez
 
@@ -24,7 +24,7 @@ Las dos apps salen de la misma web (`apps/web`) y llevan todo adentro. Los núme
 En GitHub: Actions, **Publicar apps**, Run workflow.
 
 - **iPhone:** llega a TestFlight. Pruébala ahí y después envíala a revisión desde App Store Connect.
-- **Si las Mac de GitHub se demoran:** en tu Mac, con Xcode, `bash scripts/enviar-iphone.sh ~/Downloads/AuthKey_XXXX.p8` compila, firma y sube a TestFlight.
+- **Si las Mac de GitHub se demoran:** en tu Mac, con Xcode, `bash scripts/enviar-iphone.sh ~/Downloads/AuthKey_XXXX.p8` compila, firma y sube a TestFlight. La clave de API necesita rol Admin para firmar. Con rol App Manager solo puede subir: en ese caso firma con el certificado de `~/Developer/claves-apple-distribucion`.
 - **Android, la primera vez:** desmarca *Subir a Google Play*, descarga `android-aab` al pie de la ejecución y súbelo a mano en Prueba interna. Desde la segunda vez se sube solo.
 - Si la cuenta de Play es **personal y creada después del 13 de noviembre de 2023**, Google exige una prueba cerrada con al menos 12 personas durante 14 días seguidos antes de publicar ([regla de Google](https://support.google.com/googleplay/android-developer/answer/14151465)).
 
