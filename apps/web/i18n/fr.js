@@ -118,6 +118,7 @@
     ['Le dernier jour. Marchez comme au premier, et remarquez ce qui a changé.', 'Le groupe est déjà sur la place et vous attend.'],
   ],
   fin_t: 'Vous voilà au bout', fin: ['Il y a quatre semaines, vous respiriez en solitaire dans une chambre.', 'Vous avez appris à prendre le souffle et le corps comme point d’attention, et à le garder dans plusieurs positions, en mangeant et en marchant.', 'À partir d’ici, la pratique a trois lieux : ce qui se passe en vous, ce qui se passe entre les personnes, et ce qui se construit en communauté. L’un vous plaira peut-être plus que les autres. Faites un peu de chaque.', 'Méditer, c’est aussi cela : partager ce que l’on trouve, et écouter ce que trouvent les autres. Merci d’avoir marché avec nous.'], credit: 'D’après le livre Scientific Mindfulness, de Federico Andino.',
+  privacy: 'Confidentialité', privacy_s: 'Ce que vous écrivez reste sur votre appareil',
   about: 'Le livre et Vajrakula', about_s: 'D’où vient ce jeu', book_en: 'Le livre en anglais', book_es: 'Le livre en espagnol', site_s: 'Qui est derrière',
   // the player's character
   look_t: "Votre personnage", look_s: "Qui marche dans la ville", look_d: "Choisissez qui vous êtes. Vous pouvez changer quand vous voulez.", look_tabs: ["Être", "Corps", "Habits", "Détails"], look_random: "Au hasard", look_done: "C’est moi",

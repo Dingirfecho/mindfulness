@@ -33,3 +33,5 @@ Fica guardado no seu telefone. Sem conta, sem anúncios, sem rastreamento. Salve
 Em inglês, espanhol, português, francês, grego e hindi. Funciona sem conexão.
 
 Este app é para aprender e praticar. Não substitui o cuidado médico ou psicológico. Se uma respiração ou posição incomodar, pare.
+
+Este app não é um dispositivo médico e não diagnostica, trata, cura nem previne nenhuma condição médica. Para aconselhamento médico, diagnóstico ou tratamento, consulte um profissional de saúde.

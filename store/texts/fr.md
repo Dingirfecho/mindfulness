@@ -33,3 +33,5 @@ Il est gardé sur votre téléphone. Sans compte, sans publicité, sans suivi. E
 En anglais, espagnol, portugais, français, grec et hindi. Fonctionne hors connexion.
 
 Cette application sert à apprendre et à pratiquer. Elle ne remplace pas un suivi médical ou psychologique. Si une respiration ou une position vous gêne, arrêtez.
+
+Cette application n’est pas un dispositif médical et ne permet pas de diagnostiquer, traiter, guérir ou prévenir une affection médicale. Pour un avis médical, un diagnostic ou un traitement, consultez un professionnel de santé.

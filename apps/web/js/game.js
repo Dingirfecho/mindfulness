@@ -421,7 +421,7 @@
   // The book, in its two editions, and the site. They open outside the game.
   function links() {
     const box = el('div', 'opts');
-    for (const [url, name, small] of [['https://www.amazon.com/dp/B0FQXXMVN5', T.book_en, 'Scientific Mindfulness, Amazon'], ['https://www.amazon.com/dp/B0FR9LVCL3', T.book_es, 'Mindfulness científica, Amazon'], ['https://www.vajrakula.com', 'vajrakula.com', T.site_s]]) {
+    for (const [url, name, small] of [['https://www.amazon.com/dp/B0FQXXMVN5', T.book_en, 'Scientific Mindfulness, Amazon'], ['https://www.amazon.com/dp/B0FR9LVCL3', T.book_es, 'Mindfulness científica, Amazon'], ['https://www.vajrakula.com', 'vajrakula.com', T.site_s], ['https://mindfulness.vajrakula.com/store/privacy.html', T.privacy, T.privacy_s]]) {
       const a = el('a', 'btn', name); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.append(el('small', '', small)); box.append(a);
     }
     return box;

@@ -33,3 +33,5 @@ Se guarda en tu teléfono. Sin cuenta, sin anuncios, sin seguimiento. Guarda una
 En inglés, español, portugués, francés, griego e hindi. Funciona sin conexión.
 
 Esta app es para aprender y practicar. No reemplaza la atención médica ni psicológica. Si una respiración o una posición te incomoda, para.
+
+Esta app no es un dispositivo médico y no diagnostica, trata, cura ni previene ninguna condición médica. Para consejo médico, diagnóstico o tratamiento, consulta a un profesional de la salud.

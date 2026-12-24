@@ -33,3 +33,5 @@ It is kept on your phone. No account, no ads, no tracking. Save a copy to a file
 In English, Spanish, Portuguese, French, Greek and Hindi. Works offline.
 
 This app is for learning and practice. It does not replace medical or psychological care. If a breath or a position feels uncomfortable, stop.
+
+This app is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. For medical advice, diagnosis or treatment, consult a health professional.
