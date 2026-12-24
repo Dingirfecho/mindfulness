@@ -27,6 +27,10 @@ En GitHub: Actions, **Publicar apps**, Run workflow.
 - **Android, la primera vez:** desmarca *Subir a Google Play*, descarga `android-aab` al pie de la ejecución y súbelo a mano en Prueba interna. Desde la segunda vez se sube solo.
 - Si la cuenta de Play es **personal y creada después del 13 de noviembre de 2023**, Google exige una prueba cerrada con al menos 12 personas durante 14 días seguidos antes de publicar ([regla de Google](https://support.google.com/googleplay/android-developer/answer/14151465)).
 
+## Cuando una app ya esté en la tienda
+
+La página principal (`index.html`, en https://dingirfecho.github.io/mindfulness/) muestra los botones de Google Play y App Store como "próximamente". Para activarlos, pega la dirección de cada tienda en `STORES`, dentro de ese archivo.
+
 ## Qué poner en las fichas
 
 | Campo | Dónde está |

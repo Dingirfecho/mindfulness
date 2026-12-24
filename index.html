@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scientific Mindfulness</title>
+<meta name="description" content="Four weeks of mindfulness, played like a 16-bit adventure.">
+<meta name="theme-color" content="#24104a">
+<meta property="og:title" content="Scientific Mindfulness">
+<meta property="og:description" content="Four weeks of mindfulness, played like a 16-bit adventure.">
+<meta property="og:image" content="https://dingirfecho.github.io/mindfulness/store/play-banner-1024x500.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="store/play-icon-512.png">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #24104a; color: #fff6e0; font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif; }
+main { width: min(100%, 640px); min-height: 100vh; margin: 0 auto; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); display: flex; flex-direction: column; }
+header { display: flex; justify-content: flex-end; background: #16082f; }
+select { min-height: 44px; padding: 0 12px; border: 0; background: #16082f; color: #c9c4f4; font: 600 15px/1 inherit; font-family: inherit; }
+img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+section { flex: 1; padding: 20px 18px 24px; display: grid; gap: 12px; align-content: start; background: linear-gradient(#1c1f6b, #0c0d3a); border: 4px solid #4a62d8; border-right-color: #2b37a0; border-bottom-color: #2b37a0; }
+h1, p { margin: 0; text-wrap: pretty; }
+h1 { color: #ffd94a; font-size: 28px; line-height: 1.2; font-weight: 800; }
+p { font-size: 19px; margin-bottom: 8px; }
+a { display: block; min-height: 60px; padding: 11px 16px; background: #30389c; color: #fff6e0; font-weight: 700; text-decoration: none; box-shadow: inset 3px 3px 0 #6476e8, inset -3px -3px 0 #171b5c; }
+a small { display: block; font-size: 15px; font-weight: 450; color: #c9c4f4; }
+a.main { background: #ff6b5e; color: #2a0524; box-shadow: inset 3px 3px 0 #ffb09a, inset -3px -3px 0 #a8264a; }
+a.main small { color: #4a0a2c; font-weight: 600; }
+a[href]:hover { filter: brightness(1.12); }
+a:not([href]) { background: #232868; color: #c9c4f4; box-shadow: none; }
+:focus-visible { outline: 3px solid #ffd94a; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <header><select id="lang" aria-label="Language"></select></header>
+  <img src="store/play-banner-1024x500.png" width="1024" height="500" alt="">
+  <section>
+    <h1>Scientific Mindfulness</h1>
+    <p id="about">Four weeks of mindfulness, played like a 16-bit adventure.</p>
+    <a id="web" class="main" href="apps/web/"><span>Play on the web</span><small></small></a>
+    <a id="play"><span>Google Play</span><small></small></a>
+    <a id="apple"><span>App Store</span><small></small></a>
+  </section>
+</main>
+<script>
+// When each app is live, put its address here. While it is empty, the button says "coming soon".
+const STORES = {
+  play: '',    // https://play.google.com/store/apps/details?id=com.vajrakula.mindfulness
+  apple: '',   // https://apps.apple.com/app/id...
+};
+
+// name, about, web, web note, Google Play note, App Store note, coming soon
+const TEXT = {
+  en: ['English', 'Four weeks of mindfulness, played like a 16-bit adventure.', 'Play on the web', 'Now, in this browser. Nothing to install', 'For Android', 'For iPhone and iPad', 'coming soon'],
+  es: ['Castellano', 'Cuatro semanas de mindfulness, como una aventura de 16 bits.', 'Jugar en la web', 'Ahora, en este navegador. Sin instalar nada', 'Para Android', 'Para iPhone y iPad', 'próximamente'],
+  pt: ['Português', 'Quatro semanas de mindfulness, como uma aventura de 16 bits.', 'Jogar na web', 'Agora, neste navegador. Sem instalar nada', 'Para Android', 'Para iPhone e iPad', 'em breve'],
+  fr: ['Français', 'Quatre semaines de pleine conscience, comme une aventure en 16 bits.', 'Jouer sur le web', 'Maintenant, dans ce navigateur. Rien à installer', 'Pour Android', 'Pour iPhone et iPad', 'bientôt'],
+  el: ['Ελληνικά', 'Τέσσερις εβδομάδες ενσυνειδητότητας, σαν περιπέτεια 16 bit.', 'Παίξτε στον ιστό', 'Τώρα, σε αυτόν τον περιηγητή. Χωρίς εγκατάσταση', 'Για Android', 'Για iPhone και iPad', 'σύντομα'],
+  hi: ['हिन्दी', 'चार हफ़्तों का माइंडफुलनेस, 16-बिट खेल की तरह।', 'वेब पर खेलें', 'अभी, इसी ब्राउज़र में। कुछ इंस्टॉल नहीं करना', 'Android के लिए', 'iPhone और iPad के लिए', 'जल्द आ रहा है'],
+};
+const KEY = 'mindfulness.v1', $ = id => document.getElementById(id);   // the game's own save, so both share the language
+const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const show = lang => {
+  const [, about, web, note, android, ios, soon] = TEXT[lang];
+  document.documentElement.lang = $('lang').value = lang; $('about').textContent = about;
+  const fill = (id, title, small) => { if (title) $(id).querySelector('span').textContent = title; $(id).querySelector('small').textContent = small; };
+  fill('web', web, note);
+  for (const [id, text] of [['play', android], ['apple', ios]]) {
+    if (STORES[id]) $(id).href = STORES[id]; else $(id).setAttribute('aria-disabled', 'true');
+    fill(id, '', STORES[id] ? text : `${text}, ${soon}`);
+  }
+};
+for (const l in TEXT) $('lang').append(new Option(TEXT[l][0], l));
+$('lang').onchange = e => { try { localStorage.setItem(KEY, JSON.stringify({ ...saved(), lang: e.target.value })); } catch { /* the choice lasts until the page closes */ } show(e.target.value); };
+const mine = saved().lang;
+show(TEXT[mine] ? mine : navigator.languages.map(l => l.slice(0, 2)).find(l => TEXT[l]) || 'en');
+</script>
+</body>
+</html>
