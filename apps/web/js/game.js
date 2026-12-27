@@ -74,7 +74,7 @@
   for (const l of LANGS) $('lang').append(new Option(I18N[l].name, l));
   $('lang').value = lang;
   $('lang').onchange = e => { lang = store.lang = e.target.value; T = I18N[lang]; persist(); chrome(); again?.(); };
-  $('sound').onclick = () => { store.sound = !store.sound; AUDIO.wake(); AUDIO.toggle(store.sound); persist(); chrome(); again?.(); };
+  $('sound').onclick = () => { store.sound = !store.sound; if (store.sound) AUDIO.turnOn(); else AUDIO.toggle(false); persist(); chrome(); again?.(); };
   $('leave').onclick = () => start(home);
   self.goBack = () => { if ($('leave').hidden) return false; start(home); return true; };   // Android's back button
 

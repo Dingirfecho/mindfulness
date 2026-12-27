@@ -1,7 +1,7 @@
 {
   "name": "mindfulness-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "iPhone and Android apps of Scientific Mindfulness (Capacitor, wraps apps/web).",
   "scripts": {
     "build": "node build-www.mjs",

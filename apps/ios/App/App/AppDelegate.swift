@@ -1,8 +1,11 @@
+import AVFAudio
 import UIKit
 import Capacitor
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // The bells must ring with the silent switch on. The web side asks for the same (audioSession in audio.js).
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
         return true
     }
 
